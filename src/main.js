@@ -19,7 +19,6 @@ import { createTower } from './tower.js';
 import { createCrowd } from './crowd.js';
 import { createSearchlights } from './searchlights.js';
 import { createFireworks } from './fireworks.js';
-import { createConfetti } from './confetti.js';
 import { createCameraControls } from './camera/index.js';
 import { createCountdown } from './countdown.js';
 import { createSounds } from './audio/index.js';
@@ -56,16 +55,12 @@ function start() {
   const sweepBeams = createSearchlights(scene);
   const sounds = createSounds(camera, $('sound'));
   const fireworks = createFireworks(scene, sounds);
-  const confetti = createConfetti(scene, camera);
 
   // controls and countdown
   const cameraControls = createCameraControls(canvas, camera, fireworks, bldgs);
   const countdown = createCountdown({
     drawScreen: tower.drawScreen,
-    startShow: (seconds) => {
-      fireworks.startShow(seconds);
-      confetti.start(seconds);
-    },
+    finale: fireworks.finale,
     randLaunch: fireworks.randLaunch,
     sounds,
   });
@@ -90,7 +85,6 @@ function start() {
     fireworks.fadeFlash(dt);
     tower.spinBall(t, dt);
     fireworks.update(dt);
-    confetti.update(t, dt);
     renderer.render(scene, camera);
     requestAnimationFrame(frame);
   }

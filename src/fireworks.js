@@ -1,13 +1,6 @@
 // Fireworks: rockets that climb and burst into particles, with a flash of light.
 import { calm, low } from './config.js';
 
-// Seconds between rockets in the New Year show, and in its last seconds, the big ending.
-const SHOW_GAP = calm ? 1 : low ? 0.35 : 0.22;
-const ENDING_GAP = calm ? 1 : low ? 0.22 : 0.13;
-const ENDING = 6;
-// The city lights up with a burst at most this often (seconds), so it doesn't flicker.
-const FLASH_GAP = 0.4;
-
 // sounds (optional) plays a whoosh at each launch and a bang at each burst.
 export function createFireworks(scene, sounds = null) {
   // fireworks
@@ -39,15 +32,10 @@ export function createFireworks(scene, sounds = null) {
   const palette = [0xffc94a, 0xff5fa2, 0x7fd8ff, 0xb48cff, 0xffffff, 0x7dffb2, 0xff6b3d];
   const flash = new THREE.PointLight(0xffffff, 0, 320, 2);
   scene.add(flash);
-  let lastFlash = -Infinity;
   function burst(p, hex, big) {
-    const now = performance.now() / 1000;
-    if (now - lastFlash >= FLASH_GAP) {
-      lastFlash = now;
-      flash.position.copy(p);
-      flash.color.setHex(hex);
-      flash.intensity = big ? 4.5 : 3;
-    }
+    flash.position.copy(p);
+    flash.color.setHex(hex);
+    flash.intensity = big ? 4.5 : 3;
     if (sounds) sounds.burst(p, big);
     const c = new THREE.Color(hex),
       c2 = new THREE.Color(palette[(Math.random() * palette.length) | 0]);
@@ -99,23 +87,11 @@ export function createFireworks(scene, sounds = null) {
     for (let i = 0; i < (low ? 10 : 30); i++) setTimeout(() => randLaunch(true), i * 180);
   }
 
-  // the New Year show: rockets without a break for this many seconds
-  let showEnds = 0;
-  function startShow(seconds) {
-    showEnds = performance.now() + seconds * 1000;
-    launchTimer = 0;
-  }
-
-  // launch a rocket every so often, much more often in the last minute and in the show
+  // launch a rocket every so often, much more often in the last minute
   let launchTimer = 0;
   function autoLaunch(dt, near) {
     launchTimer -= dt;
-    if (launchTimer > 0) return;
-    const showLeft = (showEnds - performance.now()) / 1000;
-    if (showLeft > 0) {
-      randLaunch(Math.random() < 0.7);
-      launchTimer = (showLeft < ENDING ? ENDING_GAP : SHOW_GAP) * (0.6 + Math.random() * 0.8);
-    } else {
+    if (launchTimer <= 0) {
       randLaunch(false);
       launchTimer = calm ? 4 : near ? 0.4 : 1.6 + Math.random() * 1.5;
     }
@@ -160,7 +136,6 @@ export function createFireworks(scene, sounds = null) {
     launch,
     randLaunch,
     finale,
-    startShow,
     autoLaunch,
     fadeFlash,
     update,

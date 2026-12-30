@@ -2,15 +2,15 @@
 // "Play the last 10 seconds" demo, and the celebration at zero.
 import { $ } from './config.js';
 
-// How long the big celebration goes on after midnight, and when the whole crowd cheers
-// again during it, in seconds.
-const CELEBRATION = 30;
-const CHEERS = [7, 14, 21, 28];
-// The demo goes back to the countdown a little later, once the last rockets have faded.
-const DEMO_END = CELEBRATION + 4;
+// The celebration after midnight lasts about a minute: this many rounds of fireworks,
+// each starting this many seconds after the last (a round takes about 5).
+const ROUNDS = 16;
+const ROUND_GAP = 3.5;
+// When the demo goes back to the countdown, in seconds after midnight.
+const DEMO_END = 63;
 
 // sounds (optional) plays the countdown beeps and the cheer at midnight.
-export function createCountdown({ drawScreen, startShow, randLaunch, sounds = null }) {
+export function createCountdown({ drawScreen, finale, randLaunch, sounds = null }) {
   const TARGET = new Date(2027, 0, 1, 0, 0, 0).getTime();
   let demoEnd = 0,
     celebrated = false;
@@ -33,8 +33,7 @@ export function createCountdown({ drawScreen, startShow, randLaunch, sounds = nu
         $('title').textContent = 'Welcome, 2027';
         drawScreen('2027', 'Happy New Year!');
         if (sounds) sounds.midnight();
-        startShow(CELEBRATION);
-        if (sounds) CHEERS.forEach((seconds) => later(seconds, () => sounds.cheer(1)));
+        for (let i = 0; i < ROUNDS; i++) later(i * ROUND_GAP, finale);
         if (demoEnd)
           later(DEMO_END, () => {
             demoEnd = 0;
@@ -76,7 +75,6 @@ export function createCountdown({ drawScreen, startShow, randLaunch, sounds = nu
   $('demo').addEventListener('click', () => {
     timers.forEach(clearTimeout);
     timers = [];
-    startShow(0);
     demoEnd = Date.now() + 10000;
     celebrated = false;
     lastSec = null;

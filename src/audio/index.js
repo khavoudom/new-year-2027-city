@@ -20,7 +20,6 @@ export function createSounds(camera, button) {
       else if (Math.random() < 0.2) crowd.cheer(0.25);
     },
     beep: countdown.beep,
-    cheer: crowd.cheer,
     midnight: () => {
       countdown.zero();
       crowd.cheer(1);
