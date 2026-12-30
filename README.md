@@ -20,4 +20,26 @@ npx serve .
 
 - `index.html` page and HUD
 - `style.css` styles
-- `main.js` scene, crowd, fireworks and countdown
+- `src/main.js` builds the city from the modules below and runs the animation loop
+- `src/config.js` device checks (phone lite mode), map layout, bridge positions, shared helpers
+- `src/renderer.js` WebGL renderer, scene and camera
+- `src/lighting.js` night sky light, moon and stars
+- `src/plaza.js` ground, the central plaza, its lamps and string lights
+- `src/water.js` river, canal, curved bridges and floating lanterns
+- `src/boats.js` riverboats and canal boats
+- `src/buildings.js` buildings with different shapes and window colours
+- `src/cityGround.js` roads, sidewalks, parks and the lamp glow on the ground
+- `src/trees.js` park trees and street trees
+- `src/lamps.js` street lamps
+- `src/cars.js` cars driving the roads and bridges
+- `src/billboards.js` wall screens, rooftop billboards and street billboards
+- `src/ads/` what the screens show: ad content, product drawings, heritage and history scenes
+- `src/flags.js` 2027 flags around the plaza
+- `src/tower.js` landmark tower, glowing ball and big countdown screen
+- `src/crowd.js` the crowd of people and their handheld lights
+- `src/searchlights.js` searchlight beams
+- `src/fireworks.js` rockets, bursts and particles
+- `src/cameraControls.js` camera orbit, drag, zoom and tap to launch fireworks
+- `src/countdown.js` countdown, the last 10 seconds demo and the celebration
+
+The code uses plain JavaScript modules, so open it through a local server (as above), not by double-clicking `index.html`.
