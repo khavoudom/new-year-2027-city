@@ -3,10 +3,10 @@
 import { pick, between } from './details.js';
 
 const WALLS = {
-  glass: ['#1d3550', '#183048', '#2a3a4a', '#20303a', '#1a2a3a', '#243a3a', '#302a40'],
+  glass: ['#2a4a6a', '#24405e', '#3a4a5a', '#2e4050', '#28384e', '#304a4a', '#3e3a52'],
   concrete: ['#c9b8a0', '#b8b0a4', '#d8d0c0', '#a8a098', '#c0a890', '#e0d8c8', '#b8c0c0'],
   brick: ['#8a4a3a', '#7a3a2a', '#9a5a40', '#7a4a3a'],
-  dark: ['#3a3048', '#4a3a5a', '#2e3a4a', '#4a4038', '#3a2a2a', '#2a3a30'],
+  dark: ['#4a4058', '#5a4a6a', '#3e4a5a', '#5a5048', '#4a3a3a', '#3a4a40'],
   white: ['#e6eaee', '#f0f0ea', '#dfe6e0'],
   pastel: ['#e8d8b8', '#d9c7a3', '#cfe0d0', '#f0c8b0', '#d8d0e8', '#e8e0a8', '#c8e0e8'],
   warm: ['#c98a4a', '#b8743a', '#d9a060', '#c0805a'],

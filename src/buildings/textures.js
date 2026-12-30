@@ -6,6 +6,9 @@ import { lite } from '../config.js';
 const FACADE_PX = 128;
 const GRID = 16;
 
+// How brightly walls glow at night (0 = only lit windows glow).
+const WALL_GLOW = 0.16;
+
 // Signs are drawn at half size on phones to save memory.
 const SIGN_SCALE = lite ? 0.5 : 1;
 
@@ -40,6 +43,11 @@ export function facadeTextures({ wall, glass, shape, lit, litRatio, frame = null
   a.fillRect(0, 0, size, size);
   g.fillStyle = '#000';
   g.fillRect(0, 0, size, size);
+  // a faint glow of the wall colour, as if lit by the city around it
+  g.fillStyle = wall;
+  g.globalAlpha = WALL_GLOW;
+  g.fillRect(0, 0, size, size);
+  g.globalAlpha = 1;
 
   for (let floor = 0; floor < GRID; floor++) {
     // a solid band of wall every few floors, with no windows

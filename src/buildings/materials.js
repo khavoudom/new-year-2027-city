@@ -48,6 +48,11 @@ function standard(color, extra = {}) {
   return new THREE.MeshStandardMaterial({ color, roughness: 0.8, ...extra });
 }
 
+// A plain wall that glows faintly in its own colour, like the facades.
+function wallMaterial(color, extra = {}) {
+  return standard(color, { emissive: color, emissiveIntensity: 0.16, ...extra });
+}
+
 function glowing(color, intensity = 1) {
   return new THREE.MeshStandardMaterial({
     color: 0x111111,
@@ -83,10 +88,12 @@ export function createMaterials() {
     shophouse: facadeSet('shophouse'),
 
     // plain walls, a few colours each
-    restaurantWalls: [0x7a3a2a, 0x3a5a3a, 0x5a3a5a, 0x2a3a5a, 0x8a6a3a].map((c) => standard(c)),
-    supermarketWalls: [0xf2f2f2, 0xe8f0e0, 0xf0e8d8].map((c) => standard(c)),
-    museumStones: [0xd9cba8, 0xc8c0b0, 0xe0d0b8].map((c) => standard(c, { emissive: 0x2a2010 })),
-    mallWalls: [0x2a2a3a, 0x3a2a2a, 0x1e2e3a, 0x2a3a2e].map((c) => standard(c, { metalness: 0.3 })),
+    restaurantWalls: [0x7a3a2a, 0x3a5a3a, 0x5a3a5a, 0x2a3a5a, 0x8a6a3a].map((c) => wallMaterial(c)),
+    supermarketWalls: [0xf2f2f2, 0xe8f0e0, 0xf0e8d8].map((c) => wallMaterial(c)),
+    museumStones: [0xd9cba8, 0xc8c0b0, 0xe0d0b8].map((c) => wallMaterial(c)),
+    mallWalls: [0x3a3a4a, 0x4a3a3a, 0x2e3e4a, 0x3a4a3e].map((c) =>
+      wallMaterial(c, { metalness: 0.3 }),
+    ),
 
     // trims for fins, bands and crowns
     accents: [
