@@ -44,7 +44,8 @@
       </div>
       <div>
         <div class="bar">
-          <button id="demo" type="button">Play the last 10 seconds</button>
+          <!-- hidden until Alt+T (Option+T on a Mac) shows it -->
+          <button id="demo" type="button" hidden>Play the last 10 seconds</button>
           <button id="fw" class="ghost" type="button">Fireworks</button>
           <button id="spin" class="ghost" type="button">Stop camera</button>
           <button id="sound" class="ghost" type="button" aria-pressed="false">🔇 Turn on sound</button>
@@ -56,7 +57,7 @@
     </div>
 
     <!-- Camera panel: move the camera left, right, up, down, nearer or farther -->
-    <details id="camera-panel" class="camera-panel" open>
+    <details id="camera-panel" class="camera-panel">
       <summary>🎥 Camera</summary>
       <div class="camera-row">
         <span>Side</span>

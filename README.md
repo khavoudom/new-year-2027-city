@@ -8,7 +8,7 @@ Live site: https://new-year-2027-city.vercel.app
 - Crowd in the plaza waving lights, sweeping searchlights, fireworks over the skyline
 - Tower with a big countdown screen
 - Drag to orbit, scroll or pinch to zoom, tap the sky to launch fireworks
-- "Play the last 10 seconds" button to preview the midnight finale
+- "Play the last 10 seconds" button to preview the midnight finale; it is hidden until you press Alt+T (Option+T on a Mac)
 - Sound: fireworks, crowd cheers and countdown beeps, plays by itself if the browser allows it, and otherwise after a click on the Sound button, which also mutes it
 
 ## Run locally

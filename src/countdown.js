@@ -70,6 +70,14 @@ export function createCountdown({ drawScreen, finale, randLaunch, sounds = null 
     $('happy').style.display = 'none';
     $('clock').style.display = '';
   });
+  // Alt+T (Option+T on a Mac) shows or hides the demo button. It goes by the key's place
+  // on the keyboard, because Option+T types a different letter on a Mac.
+  addEventListener('keydown', (event) => {
+    if (!event.altKey || event.ctrlKey || event.metaKey || event.repeat) return;
+    if (event.code !== 'KeyT') return;
+    event.preventDefault();
+    $('demo').hidden = !$('demo').hidden;
+  });
   document.fonts &&
     document.fonts.ready.then(() => {
       lastSec = null;

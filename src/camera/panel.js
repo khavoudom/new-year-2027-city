@@ -1,6 +1,6 @@
 // The Camera panel: sliders and buttons for the camera's side, height and distance,
-// and Reset view. It starts folded up on small screens, and folds up when the window
-// is made small.
+// and Reset view. It starts folded up, and folds up again when the window is made
+// small.
 import { $ } from '../config.js';
 
 const STEP = 0.05;
@@ -45,11 +45,9 @@ export function createCameraPanel({ settings, onChange, onNudge, onReset }) {
   });
 
   const small = matchMedia(SMALL_SCREEN);
-  const fold = () => {
+  small.addEventListener('change', () => {
     if (small.matches) panel.open = false;
-  };
-  small.addEventListener('change', fold);
-  fold();
+  });
   show();
   return { show };
 }
