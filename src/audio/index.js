@@ -4,12 +4,14 @@ import { createFireworkSounds } from './fireworks.js';
 import { createCrowdSounds } from './crowd.js';
 import { createCountdownSounds } from './countdown.js';
 import { createSoundToggle } from './toggle.js';
+import { loadSoundFiles } from './files.js';
 
 export function createSounds(camera, button) {
   const engine = createAudioEngine();
-  const fireworks = createFireworkSounds(engine, camera);
-  const crowd = createCrowdSounds(engine);
-  const countdown = createCountdownSounds(engine);
+  const files = loadSoundFiles(engine);
+  const fireworks = createFireworkSounds(engine, camera, files);
+  const crowd = createCrowdSounds(engine, files);
+  const countdown = createCountdownSounds(engine, files);
   createSoundToggle(button, engine);
   return {
     launch: fireworks.launch,

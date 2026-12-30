@@ -1,11 +1,12 @@
-// The Sound on/off button. Sound starts off; the choice is remembered on this device.
-// If sound was on last time, it starts again at the visitor's first tap or click,
-// because browsers only allow audio after one.
+// The Sound on/off button. Sound is on by default: it starts when the page loads if
+// the browser allows it, and otherwise at the visitor's first tap, click, drag,
+// scroll or key press. Turning it off with the button is remembered on this device.
 const STORAGE_KEY = 'ny2027-sound';
+const FIRST_TOUCH_EVENTS = ['pointerdown', 'touchstart', 'keydown', 'wheel'];
 
-function remembered() {
+function turnedOffBefore() {
   try {
-    return localStorage.getItem(STORAGE_KEY) === 'on';
+    return localStorage.getItem(STORAGE_KEY) === 'off';
   } catch (error) {
     return false;
   }
@@ -26,27 +27,28 @@ export function createSoundToggle(button, engine) {
     if (button.setAttribute) button.setAttribute('aria-pressed', on ? 'true' : 'false');
   };
 
-  const turn = (on) => {
-    const working = engine.setEnabled(on);
-    show(working);
-    remember(on);
-    if (on && !working) button.textContent = '🔇 No sound here';
-  };
-
   button.addEventListener('click', (event) => {
     event.stopPropagation();
-    turn(!engine.enabled);
+    const on = !engine.enabled;
+    const working = engine.setEnabled(on);
+    remember(on);
+    show(working);
+    if (on && !working) button.textContent = '🔇 No sound here';
   });
 
-  show(false);
-  if (remembered() && typeof window !== 'undefined' && window.addEventListener) {
-    const startOnFirstTap = (event) => {
-      window.removeEventListener('pointerdown', startOnFirstTap);
-      window.removeEventListener('keydown', startOnFirstTap);
-      if (event.target === button) return;
-      turn(true);
-    };
-    window.addEventListener('pointerdown', startOnFirstTap);
-    window.addEventListener('keydown', startOnFirstTap);
+  if (turnedOffBefore()) {
+    show(false);
+    return;
   }
+
+  // try to start right away; browsers that block it will wait for the first touch
+  show(engine.setEnabled(true));
+  if (typeof window === 'undefined' || !window.addEventListener) return;
+  const startOnFirstTouch = (event) => {
+    FIRST_TOUCH_EVENTS.forEach((name) => window.removeEventListener(name, startOnFirstTouch, true));
+    // a tap on the button itself is handled by the button
+    if (event.target === button) return;
+    if (engine.enabled) engine.setEnabled(true);
+  };
+  FIRST_TOUCH_EVENTS.forEach((name) => window.addEventListener(name, startOnFirstTouch, true));
 }
