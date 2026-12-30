@@ -1,13 +1,10 @@
 // The landmark tower with its golden spire, the glowing ball on top
 // and the big countdown screen.
+import { createTowerMaterial } from './towerSkin.js';
+
 export function createTower(scene) {
   // landmark tower with clock face
-  const towerMat = new THREE.MeshStandardMaterial({
-    color: 0x2a2350,
-    emissive: 0x3a1d66,
-    emissiveIntensity: 0.6,
-    roughness: 0.5,
-  });
+  const towerMat = createTowerMaterial();
   const tower = new THREE.Mesh(new THREE.CylinderGeometry(2.2, 4, 90, 8), towerMat);
   tower.position.set(0, 45, -30);
   scene.add(tower);

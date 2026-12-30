@@ -32,7 +32,7 @@ export function createRenderer(canvas) {
 export function createScene() {
   const scene = new THREE.Scene();
   scene.background = new THREE.Color(0x0b1433);
-  scene.fog = new THREE.FogExp2(0x0c1430, 0.0045);
+  scene.fog = new THREE.FogExp2(0x0c1430, 0.003);
   return scene;
 }
 export function createCamera(renderer) {

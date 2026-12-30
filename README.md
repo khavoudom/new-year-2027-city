@@ -40,11 +40,12 @@ npx serve .
 - `src/billboards.js` wall screens, rooftop billboards and street billboards
 - `src/ads/` what the screens show: ad content, product drawings, heritage and history scenes
 - `src/flags.js` 2027 flags around the plaza
-- `src/tower.js` landmark tower, glowing ball and big countdown screen
+- `src/tower.js` landmark tower, glowing ball and big countdown screen; `src/towerSkin.js` its panels and lights
 - `src/crowd.js` the crowd of people and their handheld lights
 - `src/searchlights.js` searchlight beams
 - `src/fireworks.js` rockets, bursts and particles
-- `src/cameraControls.js` camera orbit, drag, zoom and tap to launch fireworks
+- `src/cameraControls.js` drag, zoom, Stop camera and tap to launch fireworks
+- `src/cameraView.js` where the camera sits: a high view over the plaza that fits wide and tall screens and rises over buildings instead of going into them
 - `src/countdown.js` countdown, the last 10 seconds demo and the celebration
 - `src/audio/` makes every sound in code, with no sound files: firework launches, bangs with echoes off the buildings, crackle and sizzle (`fireworks/`), the crowd murmur and cheers (`crowd/`), countdown beeps, and the Sound on/off button. Sound is on by default and starts at the first tap if the browser holds it back
 

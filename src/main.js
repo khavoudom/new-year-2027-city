@@ -57,7 +57,7 @@ function start() {
   const fireworks = createFireworks(scene, sounds);
 
   // controls and countdown
-  const cameraControls = createCameraControls(canvas, camera, fireworks);
+  const cameraControls = createCameraControls(canvas, camera, fireworks, bldgs);
   const countdown = createCountdown({
     drawScreen: tower.drawScreen,
     finale: fireworks.finale,
