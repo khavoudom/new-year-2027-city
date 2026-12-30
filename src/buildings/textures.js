@@ -2,10 +2,12 @@
 import { lite } from '../config.js';
 
 // Facade canvases hold a grid of 16 window bays by 16 floors (see TILE_W and TILE_H in
-// geometry.js: a bay is 1.6 units wide and a floor 3.2 units tall, true to scale next to
-// people and cars). Small canvases keep memory low; the texture repeats across the wall.
-const FACADE_PX = lite ? 128 : 256;
+// geometry.js). The texture repeats across the wall, so a small canvas is enough.
+const FACADE_PX = 128;
 const GRID = 16;
+
+// Signs are drawn at half size on phones to save memory.
+const SIGN_SCALE = lite ? 0.5 : 1;
 
 function newCanvas(width, height) {
   const canvas = document.createElement('canvas');
@@ -19,15 +21,15 @@ function repeating(canvas) {
   texture.wrapS = THREE.RepeatWrapping;
   texture.wrapT = THREE.RepeatWrapping;
   // fine window grids seen at an angle stay sharp instead of shimmering
-  texture.anisotropy = lite ? 2 : 4;
+  texture.anisotropy = lite ? 4 : 8;
   return texture;
 }
 
 // Two matching textures for a wall of windows:
 // map: the wall colour with dark glass, emissiveMap: black with the lit windows.
-// style sets the window shape: 'punched' (separate windows), 'glass' (curtain wall with mullions)
-// or 'wide' (long window strips).
-export function facadeTextures({ wall, glass, lit, litRatio, style = 'punched' }) {
+// look comes from facadeStyles.js: wall and glass colours, window shape, lit colours,
+// how many windows are lit, an optional frame colour and a solid band every few floors.
+export function facadeTextures({ wall, glass, shape, lit, litRatio, frame = null, bandEvery = 0 }) {
   const size = FACADE_PX;
   const cell = size / GRID;
   const albedo = newCanvas(size, size);
@@ -39,19 +41,16 @@ export function facadeTextures({ wall, glass, lit, litRatio, style = 'punched' }
   g.fillStyle = '#000';
   g.fillRect(0, 0, size, size);
 
-  // where the window sits inside one bay of one floor, as fractions of the cell
-  // (a cell is twice as tall as it is wide on the wall, so heights look doubled)
-  const shapes = {
-    punched: { x: 0.22, y: 0.3, w: 0.56, h: 0.42 },
-    wide: { x: 0.04, y: 0.32, w: 0.92, h: 0.4 },
-    glass: { x: 0.04, y: 0.06, w: 0.92, h: 0.74 },
-  };
-  const shape = shapes[style];
-
   for (let floor = 0; floor < GRID; floor++) {
+    // a solid band of wall every few floors, with no windows
+    if (bandEvery && floor % bandEvery === bandEvery - 1) {
+      a.fillStyle = 'rgba(0,0,0,.25)';
+      a.fillRect(0, floor * cell, size, cell);
+      continue;
+    }
     // floor slab line
     a.fillStyle = 'rgba(0,0,0,.18)';
-    a.fillRect(0, floor * cell, size, Math.max(1, cell * 0.06));
+    a.fillRect(0, floor * cell, size, 1);
     for (let bay = 0; bay < GRID; bay++) {
       const x = Math.round(bay * cell + shape.x * cell);
       const y = Math.round(floor * cell + shape.y * cell);
@@ -61,22 +60,51 @@ export function facadeTextures({ wall, glass, lit, litRatio, style = 'punched' }
       a.fillRect(x, y, w, h);
       if (Math.random() < litRatio) {
         g.fillStyle = lit[(Math.random() * lit.length) | 0];
-        g.globalAlpha = 0.75 + Math.random() * 0.25;
+        g.globalAlpha = 0.7 + Math.random() * 0.3;
         g.fillRect(x, y, w, h);
         g.globalAlpha = 1;
       }
     }
   }
-  if (style === 'glass') {
-    // thin metal mullions between the glass panels
-    a.fillStyle = 'rgba(150,170,190,.55)';
+  if (frame) {
+    // thin frames between the windows
+    a.fillStyle = frame;
     for (let i = 0; i < GRID; i++) a.fillRect(Math.round(i * cell), 0, 1, size);
   }
   return { map: repeating(albedo), emissiveMap: repeating(glow) };
 }
 
+// A lit LED sign: coloured letters on a dark panel with a thin glowing border.
+export function ledSignTexture(text, background, color, fullWidth = 256, fullHeight = 64) {
+  const width = Math.round(fullWidth * SIGN_SCALE);
+  const height = Math.round(fullHeight * SIGN_SCALE);
+  const canvas = newCanvas(width, height);
+  const ctx = canvas.getContext('2d');
+  ctx.fillStyle = background;
+  ctx.fillRect(0, 0, width, height);
+  ctx.strokeStyle = color;
+  ctx.globalAlpha = 0.6;
+  ctx.lineWidth = 3;
+  ctx.strokeRect(3, 3, width - 6, height - 6);
+  ctx.globalAlpha = 1;
+  ctx.fillStyle = color;
+  ctx.textAlign = 'center';
+  ctx.textBaseline = 'middle';
+  ctx.font = `900 ${Math.round(height * 0.5)}px "Big Shoulders Display", Impact, sans-serif`;
+  const textWidth = ctx.measureText(text).width;
+  const maxWidth = width - 20;
+  ctx.save();
+  ctx.translate(width / 2, height / 2 + 2);
+  if (textWidth > maxWidth) ctx.scale(maxWidth / textWidth, 1);
+  ctx.fillText(text, 0, 0);
+  ctx.restore();
+  return new THREE.CanvasTexture(canvas);
+}
+
 // A lit sign with text, such as "HOTEL" or "MUSEUM".
-export function signTexture(text, background, color, width = 256, height = 64) {
+export function signTexture(text, background, color, fullWidth = 256, fullHeight = 64) {
+  const width = Math.round(fullWidth * SIGN_SCALE);
+  const height = Math.round(fullHeight * SIGN_SCALE);
   const canvas = newCanvas(width, height);
   const ctx = canvas.getContext('2d');
   ctx.fillStyle = background;
@@ -85,7 +113,13 @@ export function signTexture(text, background, color, width = 256, height = 64) {
   ctx.textAlign = 'center';
   ctx.textBaseline = 'middle';
   ctx.font = `900 ${Math.round(height * 0.62)}px "Big Shoulders Display", Impact, sans-serif`;
-  ctx.fillText(text, width / 2, height / 2 + 2);
+  const textWidth = ctx.measureText(text).width;
+  const maxWidth = width - 16;
+  ctx.save();
+  ctx.translate(width / 2, height / 2 + 2);
+  if (textWidth > maxWidth) ctx.scale(maxWidth / textWidth, 1);
+  ctx.fillText(text, 0, 0);
+  ctx.restore();
   return new THREE.CanvasTexture(canvas);
 }
 

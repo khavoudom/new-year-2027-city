@@ -1,7 +1,6 @@
 // School: three floors of wide windows, a clock tower over the entrance
 // and a Cambodian flag on a pole.
 import { pyramid } from './geometry.js';
-import { pick } from './details.js';
 
 export function buildSchool(b) {
   const m = b.materials;
@@ -9,9 +8,9 @@ export function buildSchool(b) {
   const d = 9;
   const h = 10.5;
   const front = d / 2;
-  b.body(w, h, d, 0, 0, 0, pick(m.school));
+  b.body(w, h, d, 0, 0, 0, b.kit.next('school', m.school));
   b.panel(2.4, 2.8, 0, 1.4, front + 0.02, m.warmWindow);
-  b.panel(4.5, 1.1, 0, 3.5, front + 0.03, m.signs.school);
+  b.panel(7, 1.1, 0, 3.5, front + 0.03, b.kit.next('schoolSign', m.signs.schools));
   // clock tower
   const towerZ = front - 1.6;
   b.box(3.2, 5, 3.2, 0, h, towerZ, m.brownRoof);

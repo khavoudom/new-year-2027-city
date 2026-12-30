@@ -1,9 +1,13 @@
 // Geometry helpers for buildings. Wall UVs are in metres divided by the facade
 // tile size, so a repeating window texture keeps the same window size on any building.
 
-// A facade texture covers 16 window bays (1.6 units each) and 16 floors (3.2 units each).
-export const TILE_W = 25.6;
-export const TILE_H = 51.2;
+// One floor and one window bay on a wall, in scene units.
+export const FLOOR_HEIGHT = 1.6;
+export const BAY_WIDTH = 0.8;
+
+// A facade texture covers 16 window bays and 16 floors.
+export const TILE_W = 16 * BAY_WIDTH;
+export const TILE_H = 16 * FLOOR_HEIGHT;
 
 function pushQuad(out, a, b, c, d, normal, uvA, uvB, uvC, uvD) {
   // two triangles: a-b-c and a-c-d (counter-clockwise seen from outside)

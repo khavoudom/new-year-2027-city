@@ -16,7 +16,7 @@ export function buildShophouses(b) {
     const h = GROUND + 3.2 * (2 + ((Math.random() * 3) | 0));
     tallest = Math.max(tallest, h);
     b.box(unitWidth, GROUND, d, x, 0, 0, m.darkMetal);
-    b.body(unitWidth - 0.05, h - GROUND, d, x, GROUND, 0, pick(m.shophouse));
+    b.body(unitWidth - 0.05, h - GROUND, d, x, GROUND, 0, b.kit.next('shophouse', m.shophouse));
     const shopFront = Math.random() < 0.7 ? m.shopOpen : m.shopShut;
     b.panel(unitWidth - 0.6, 3.2, x, 1.7, d / 2 + 0.02, shopFront);
     b.panel(unitWidth - 0.4, 0.9, x, GROUND + 0.6, d / 2 + 0.03, pick(m.signs.shops));

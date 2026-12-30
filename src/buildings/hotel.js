@@ -1,21 +1,32 @@
-// Hotel: a tower that steps in at the top, with a lit red HOTEL sign and a gold entrance canopy.
-import { lobby, pick, between } from './details.js';
+// Hotel: a tower with its own name on a lit LED sign on the roof, a gold entrance
+// canopy, and its own facade and top (stepped, garden or flat).
+import { lobby, crown, bands, pick, between } from './details.js';
 
 export function buildHotel(b) {
   const m = b.materials;
-  const wall = pick(m.hotel);
-  const w = 12;
-  const d = 9.5;
-  const h = between(26, 40);
+  const wall = b.kit.next('hotel', m.hotel);
+  const accent = pick(m.accents);
+  const w = between(11, 13);
+  const d = between(9, 10.5);
+  const h = between(26, 42);
   lobby(b, w, d);
   b.body(w, h - 4.5, d, 0, 4.5, 0, wall);
-  b.body(w * 0.72, 6, d * 0.75, 0, h, 0, wall);
-  b.body(w * 0.45, 5, d * 0.5, 0, h + 6, 0, wall);
-  const top = h + 11;
-  // two-sided sign on the roof
-  b.box(7.4, 2, 0.3, 0, top + 0.3, 0, m.darkMetal);
-  b.panel(7, 1.8, 0, top + 1.3, 0.16, m.signs.hotel);
-  b.panel(7, 1.8, 0, top + 1.3, -0.16, m.signs.hotel, Math.PI);
-  b.redLight(3.5, top + 2.6, 0);
+  if (Math.random() < 0.4) bands(b, w, d, 4.5, h - 4.5, between(4.8, 8), accent);
+
+  let top = h;
+  if (Math.random() < 0.55) {
+    b.body(w * 0.72, 5, d * 0.75, 0, h, 0, wall);
+    b.body(w * 0.45, 4, d * 0.5, 0, h + 5, 0, wall);
+    top = h + 9;
+  } else {
+    top = h + crown(b, pick(['garden', 'parapet']), w, d, h, accent);
+  }
+
+  // the hotel's own name on a two-sided LED sign
+  const sign = b.kit.next('hotelSign', m.signs.hotels);
+  b.box(8.4, 1.9, 0.3, 0, top + 0.4, 0, m.darkMetal);
+  b.panel(8, 1.5, 0, top + 1.35, 0.16, sign);
+  b.panel(8, 1.5, 0, top + 1.35, -0.16, sign, Math.PI);
+  for (const x of [-3.6, 3.6]) b.box(0.15, 0.4, 0.15, x, top, 0, m.darkMetal);
   return { w, d, h, wallAds: true, roofAds: false };
 }

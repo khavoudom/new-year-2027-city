@@ -2,6 +2,7 @@
 // all buildings that use the same material into one mesh.
 import {
   facadeTextures,
+  ledSignTexture,
   signTexture,
   crossTexture,
   stripeTexture,
@@ -10,25 +11,37 @@ import {
   clockTexture,
   flagTexture,
 } from './textures.js';
+import { lite } from '../config.js';
+import { FACADE_RECIPES, FACADE_VARIANTS } from './facadeStyles.js';
+import {
+  HOTEL_NAMES,
+  HOSPITAL_NAMES,
+  RESTAURANT_NAMES,
+  SUPERMARKET_NAMES,
+  SCHOOL_NAMES,
+  MUSEUM_NAMES,
+  MALL_NAMES,
+  LED_COLORS,
+} from './names.js';
 
-const WARM = ['#ffcf7a', '#ffe3a8', '#ffd98a'];
-
-function facade(options, extra = {}) {
-  const { map, emissiveMap } = facadeTextures(options);
+function facade(look) {
+  const { map, emissiveMap } = facadeTextures(look);
   return new THREE.MeshStandardMaterial({
     map,
     emissive: 0xffffff,
     emissiveMap,
-    emissiveIntensity: 1,
-    roughness: 0.75,
-    metalness: 0,
-    ...extra,
+    emissiveIntensity: 0.9 + Math.random() * 0.3,
+    roughness: look.metal ? 0.3 : 0.8,
+    metalness: look.metal ? 0.5 : 0,
   });
 }
 
-// Two versions of each facade, with different lit windows, so neighbours differ.
-function facadePair(options, extra) {
-  return [facade(options, extra), facade(options, extra)];
+// A set of different facade looks for one building type (half as many on phones, to save memory).
+function facadeSet(type) {
+  const looks = [];
+  const count = lite ? Math.ceil(FACADE_VARIANTS[type] / 2) : FACADE_VARIANTS[type];
+  for (let i = 0; i < count; i++) looks.push(facade(FACADE_RECIPES[type]()));
+  return looks;
 }
 
 function standard(color, extra = {}) {
@@ -49,70 +62,52 @@ function sign(texture) {
 }
 
 export function createMaterials() {
-  const glassLook = { roughness: 0.3, metalness: 0.5 };
+  const led = (name, i) =>
+    sign(
+      ledSignTexture(
+        name,
+        LED_COLORS[i % LED_COLORS.length][0],
+        LED_COLORS[i % LED_COLORS.length][1],
+        512,
+        96,
+      ),
+    );
   return {
-    // walls with windows
-    office: facadePair(
-      {
-        wall: '#1d3550',
-        glass: '#24405e',
-        lit: ['#ffe9b8', '#cfe8ff', '#9ad0ff'],
-        litRatio: 0.45,
-        style: 'glass',
-      },
-      glassLook,
-    ),
-    skyscraper: facadePair(
-      {
-        wall: '#183048',
-        glass: '#1f4a72',
-        lit: ['#9ad0ff', '#cfe8ff', '#ffffff'],
-        litRatio: 0.5,
-        style: 'glass',
-      },
-      glassLook,
-    ),
-    apartment: facadePair({
-      wall: '#c9b8a0',
-      glass: '#3a3a46',
-      lit: ['#ffcf7a', '#ffcf7a', '#9ad0ff'],
-      litRatio: 0.4,
-    }),
-    hotel: facadePair({
-      wall: '#4a3a5a',
-      glass: '#2e2438',
-      lit: ['#ffe3a8', '#ffd98a'],
-      litRatio: 0.55,
-    }),
-    hospital: facadePair({
-      wall: '#e6eaee',
-      glass: '#5a7088',
-      lit: ['#cfe8ff', '#e8f6ff'],
-      litRatio: 0.7,
-      style: 'wide',
-    }),
-    school: facadePair({
-      wall: '#c98a4a',
-      glass: '#4a3a2a',
-      lit: ['#ffd98a'],
-      litRatio: 0.5,
-      style: 'wide',
-    }),
-    shophouse: ['#e8d8b8', '#d9c7a3', '#cfe0d0', '#f0c8b0'].map((wall) =>
-      facade({ wall, glass: '#3a3a46', lit: WARM, litRatio: 0.45 }),
-    ),
+    // walls with windows: several looks per type
+    office: facadeSet('office'),
+    skyscraper: facadeSet('skyscraper'),
+    apartment: facadeSet('apartment'),
+    hotel: facadeSet('hotel'),
+    hospital: facadeSet('hospital'),
+    school: facadeSet('school'),
+    shophouse: facadeSet('shophouse'),
 
-    // plain walls
-    restaurantWall: standard(0x7a3a2a),
-    supermarketWall: standard(0xf2f2f2),
-    museumStone: standard(0xd9cba8, { emissive: 0x2a2010 }),
-    mallWall: standard(0x2a2a3a, { metalness: 0.3 }),
+    // plain walls, a few colours each
+    restaurantWalls: [0x7a3a2a, 0x3a5a3a, 0x5a3a5a, 0x2a3a5a, 0x8a6a3a].map((c) => standard(c)),
+    supermarketWalls: [0xf2f2f2, 0xe8f0e0, 0xf0e8d8].map((c) => standard(c)),
+    museumStones: [0xd9cba8, 0xc8c0b0, 0xe0d0b8].map((c) => standard(c, { emissive: 0x2a2010 })),
+    mallWalls: [0x2a2a3a, 0x3a2a2a, 0x1e2e3a, 0x2a3a2e].map((c) => standard(c, { metalness: 0.3 })),
+
+    // trims for fins, bands and crowns
+    accents: [
+      standard(0x9aa0aa, { metalness: 0.8, roughness: 0.3 }),
+      standard(0x22252e, { metalness: 0.6, roughness: 0.4 }),
+      standard(0xc9a24a, { metalness: 0.6, roughness: 0.35, emissive: 0x3a2a08 }),
+      standard(0x8a6a4a, { metalness: 0.5, roughness: 0.4 }),
+      standard(0xd8d4cc),
+      standard(0x8a4a3a),
+    ],
 
     // shared parts
     roof: standard(0x3a3d46),
+    roofLight: standard(0x6a6e78),
+    roofGarden: standard(0x2f6a3a, { roughness: 1 }),
+    helipad: standard(0x2a2d36),
+    helipadMark: sign(signTexture('H', '#2a2d36', '#ffffff', 64, 64)),
     darkMetal: standard(0x22252e, { metalness: 0.6, roughness: 0.4 }),
     lightMetal: standard(0x9aa0aa, { metalness: 0.8, roughness: 0.3 }),
     balcony: standard(0x6a5e50),
+    balconyLight: standard(0xd8d4cc),
     acUnit: standard(0xd8d8d8),
     waterTank: standard(0x8a8f99, { metalness: 0.4 }),
     teal: standard(0x2f9e8f),
@@ -129,15 +124,37 @@ export function createMaterials() {
     greenBand: glowing(0x2f9e44, 0.6),
     yellowBand: glowing(0xffd34d, 0.7),
 
-    // signs and pictures
+    // signs with invented business names
     signs: {
-      hotel: sign(signTexture('HOTEL', '#c9302c', '#ffd34d')),
-      hospital: sign(signTexture('HOSPITAL', '#ffffff', '#d9302c')),
-      supermarket: sign(signTexture('SUPERMARKET', '#2f9e44', '#ffd34d', 512, 64)),
-      restaurant: sign(signTexture('NOODLE HOUSE', '#ffd34d', '#c9302c', 512, 64)),
-      museum: sign(signTexture('NATIONAL MUSEUM', '#3a3328', '#ffd98a', 512, 64)),
-      school: sign(signTexture('SCHOOL', '#2f6fb3', '#ffffff')),
-      mall: sign(signTexture('CITY MALL', '#1a1a2a', '#ffc94a')),
+      hotels: HOTEL_NAMES.map(led),
+      malls: MALL_NAMES.map((name, i) => led(name, i + 3)),
+      hospitals: HOSPITAL_NAMES.map((name) =>
+        sign(signTexture(name, '#ffffff', '#d9302c', 512, 64)),
+      ),
+      restaurants: RESTAURANT_NAMES.map((name, i) =>
+        sign(
+          signTexture(
+            name,
+            ['#ffd34d', '#c9302c', '#1d6f5a', '#3b1d12', '#f2b632', '#2f6fb3'][i % 6],
+            ['#c9302c', '#ffffff', '#ffffff', '#ffb070', '#3b1d12', '#ffffff'][i % 6],
+            512,
+            64,
+          ),
+        ),
+      ),
+      supermarkets: SUPERMARKET_NAMES.map((name, i) =>
+        sign(
+          signTexture(
+            name,
+            ['#2f9e44', '#d9472b', '#2f6fb3', '#f2b632'][i % 4],
+            ['#ffd34d', '#ffffff', '#ffffff', '#1a1033'][i % 4],
+            512,
+            64,
+          ),
+        ),
+      ),
+      schools: SCHOOL_NAMES.map((name) => sign(signTexture(name, '#2f6fb3', '#ffffff', 512, 64))),
+      museums: MUSEUM_NAMES.map((name) => sign(signTexture(name, '#3a3328', '#ffd98a', 512, 64))),
       shops: [
         ['PHARMACY', '#1d6f5a', '#ffffff'],
         ['CAFE', '#3b1d12', '#ffb070'],
@@ -150,12 +167,20 @@ export function createMaterials() {
       ].map(([text, bg, fg]) => sign(signTexture(text, bg, fg))),
     },
     cross: sign(crossTexture()),
-    awning: new THREE.MeshStandardMaterial({
-      map: stripeTexture('#d9302c', '#ffffff'),
-      roughness: 0.8,
-      emissive: 0x220000,
-      side: THREE.DoubleSide,
-    }),
+    awnings: [
+      ['#d9302c', '#ffffff'],
+      ['#1d6f5a', '#ffffff'],
+      ['#2f6fb3', '#ffffff'],
+      ['#f2b632', '#5a3a22'],
+    ].map(
+      ([a, b]) =>
+        new THREE.MeshStandardMaterial({
+          map: stripeTexture(a, b),
+          roughness: 0.8,
+          emissive: 0x220000,
+          side: THREE.DoubleSide,
+        }),
+    ),
     shopOpen: sign(shopFrontTexture(true)),
     shopShut: new THREE.MeshStandardMaterial({
       map: shopFrontTexture(false),
