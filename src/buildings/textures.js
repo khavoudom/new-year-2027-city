@@ -1,8 +1,11 @@
 // Canvas textures for buildings: window facades, signs, awnings and screens.
 import { lite } from '../config.js';
 
-// Facade canvases are 8 window bays by 8 floors (see TILE_W and TILE_H in geometry.js).
+// Facade canvases hold a grid of 16 window bays by 16 floors (see TILE_W and TILE_H in
+// geometry.js: a bay is 1.6 units wide and a floor 3.2 units tall, true to scale next to
+// people and cars). Small canvases keep memory low; the texture repeats across the wall.
 const FACADE_PX = lite ? 128 : 256;
+const GRID = 16;
 
 function newCanvas(width, height) {
   const canvas = document.createElement('canvas');
@@ -15,6 +18,8 @@ function repeating(canvas) {
   const texture = new THREE.CanvasTexture(canvas);
   texture.wrapS = THREE.RepeatWrapping;
   texture.wrapT = THREE.RepeatWrapping;
+  // fine window grids seen at an angle stay sharp instead of shimmering
+  texture.anisotropy = lite ? 2 : 4;
   return texture;
 }
 
@@ -24,7 +29,7 @@ function repeating(canvas) {
 // or 'wide' (long window strips).
 export function facadeTextures({ wall, glass, lit, litRatio, style = 'punched' }) {
   const size = FACADE_PX;
-  const cell = size / 8;
+  const cell = size / GRID;
   const albedo = newCanvas(size, size);
   const glow = newCanvas(size, size);
   const a = albedo.getContext('2d');
@@ -34,33 +39,28 @@ export function facadeTextures({ wall, glass, lit, litRatio, style = 'punched' }
   g.fillStyle = '#000';
   g.fillRect(0, 0, size, size);
 
-  for (let floor = 0; floor < 8; floor++) {
-    for (let bay = 0; bay < 8; bay++) {
-      let x = bay * cell;
-      let y = floor * cell;
-      let w = cell;
-      let h = cell;
-      if (style === 'punched') {
-        x += cell * 0.22;
-        y += cell * 0.22;
-        w = cell * 0.56;
-        h = cell * 0.56;
-      } else if (style === 'wide') {
-        x += cell * 0.06;
-        y += cell * 0.28;
-        w = cell * 0.88;
-        h = cell * 0.46;
-      } else {
-        x += 1;
-        y += 1;
-        w = cell - 2;
-        h = cell * 0.78;
-      }
+  // where the window sits inside one bay of one floor, as fractions of the cell
+  // (a cell is twice as tall as it is wide on the wall, so heights look doubled)
+  const shapes = {
+    punched: { x: 0.22, y: 0.3, w: 0.56, h: 0.42 },
+    wide: { x: 0.04, y: 0.32, w: 0.92, h: 0.4 },
+    glass: { x: 0.04, y: 0.06, w: 0.92, h: 0.74 },
+  };
+  const shape = shapes[style];
+
+  for (let floor = 0; floor < GRID; floor++) {
+    // floor slab line
+    a.fillStyle = 'rgba(0,0,0,.18)';
+    a.fillRect(0, floor * cell, size, Math.max(1, cell * 0.06));
+    for (let bay = 0; bay < GRID; bay++) {
+      const x = Math.round(bay * cell + shape.x * cell);
+      const y = Math.round(floor * cell + shape.y * cell);
+      const w = Math.max(1, Math.round(shape.w * cell));
+      const h = Math.max(1, Math.round(shape.h * cell));
       a.fillStyle = glass;
       a.fillRect(x, y, w, h);
       if (Math.random() < litRatio) {
-        const color = lit[(Math.random() * lit.length) | 0];
-        g.fillStyle = color;
+        g.fillStyle = lit[(Math.random() * lit.length) | 0];
         g.globalAlpha = 0.75 + Math.random() * 0.25;
         g.fillRect(x, y, w, h);
         g.globalAlpha = 1;
@@ -68,15 +68,9 @@ export function facadeTextures({ wall, glass, lit, litRatio, style = 'punched' }
     }
   }
   if (style === 'glass') {
-    // thin metal mullions over the glass
-    a.strokeStyle = 'rgba(150,170,190,.55)';
-    a.lineWidth = 1;
-    for (let i = 0; i <= 8; i++) {
-      a.beginPath();
-      a.moveTo(i * cell + 0.5, 0);
-      a.lineTo(i * cell + 0.5, size);
-      a.stroke();
-    }
+    // thin metal mullions between the glass panels
+    a.fillStyle = 'rgba(150,170,190,.55)';
+    for (let i = 0; i < GRID; i++) a.fillRect(Math.round(i * cell), 0, 1, size);
   }
   return { map: repeating(albedo), emissiveMap: repeating(glow) };
 }

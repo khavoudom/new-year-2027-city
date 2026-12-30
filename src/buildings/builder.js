@@ -76,8 +76,9 @@ export class BuildingBuilder {
 
   // A building body with a window facade on the walls and a flat roof on top.
   body(w, h, d, x, y, z, wallMaterial, roofMaterial = this.materials.roof) {
-    const uOffset = ((Math.random() * 8) | 0) / 8;
-    const vOffset = ((Math.random() * 8) | 0) / 8;
+    // start the window grid at a random bay and floor (whole cells, so floors stay level)
+    const uOffset = ((Math.random() * 16) | 0) / 16;
+    const vOffset = ((Math.random() * 16) | 0) / 16;
     const { walls, roof } = wallBox(w, h, d, uOffset, vOffset);
     this.mesh(walls, wallMaterial, x, y, z);
     this.mesh(roof, roofMaterial, x, y, z);
