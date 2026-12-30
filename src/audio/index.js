@@ -1,4 +1,4 @@
-// Sets up all sounds and the Sound button. All sounds are made in code, no files.
+// Sets up all sounds and the Sound button. The fireworks are real recordings; the rest is made in code.
 // Sound plays by itself if the browser allows it, and otherwise once the button is clicked.
 import { createAudioEngine } from './context.js';
 import { createFireworkSounds } from './fireworks/index.js';

@@ -47,6 +47,6 @@ npx serve .
 - `src/fireworks.js` rockets, bursts and particles
 - `src/camera/` the camera: `view.js` where it sits (high over the whole city by default, down to the plaza facing the tower; height moves it straight up and down like a lift, never inside a building), `lens.js` fits the view to the device: phone, tablet, laptop or wide monitor, `panel.js` the Camera panel, `keys.js` keyboard (A/D side, W/S height, Q/E distance), `taps.js` tap the sky to launch fireworks, `storage.js` remembers the chosen view, `index.js` drag, zoom and sway
 - `src/countdown.js` countdown, the last 10 seconds demo and the celebration
-- `src/audio/` makes every sound in code, with no sound files: firework launches, bangs with echoes off the buildings, crackle and sizzle (`fireworks/`), the crowd murmur and cheers (`crowd/`), countdown beeps, and the Sound on/off button. Sound plays by itself if the browser allows it, and otherwise after a click on the button
+- `src/audio/` the sounds. Fireworks (`fireworks/`) are real recordings from `sounds/`, with launches, bangs and crackle made in code to stand in if they can't load. Everything else is made in code: the crowd murmur and cheers (`crowd/`), countdown beeps, and the Sound on/off button. Sound plays by itself if the browser allows it, and otherwise after a click on the button
 
 The code uses plain JavaScript modules, so open it through a local server (as above), not by double-clicking `index.html`.

@@ -48,9 +48,13 @@ function whistle(engine, place, length) {
   wobble.stop(start + length + 0.05);
 }
 
-export function playLaunch(engine, place) {
+export function playLaunch(engine, place, recordings) {
   const length = random(0.9, 1.5);
   thud(engine, place);
+  if (Math.random() < 0.25 && recordings.play('whistle', place, { volume: random(0.04, 0.09) })) {
+    return;
+  }
+  if (recordings.play('rise', place, { volume: random(0.07, 0.14) })) return;
   whoosh(engine, place, length);
   if (Math.random() < 0.25) whistle(engine, place, length);
 }
