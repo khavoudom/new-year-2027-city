@@ -1,7 +1,8 @@
 // Fireworks: rockets that climb and burst into particles, with a flash of light.
 import { calm, low } from './config.js';
 
-export function createFireworks(scene) {
+// sounds (optional) plays a whoosh at each launch and a bang at each burst.
+export function createFireworks(scene, sounds = null) {
   // fireworks
   const MAX_PARTICLES = low ? 3000 : 9000;
   const particlePositions = new Float32Array(MAX_PARTICLES * 3),
@@ -35,6 +36,7 @@ export function createFireworks(scene) {
     flash.position.copy(p);
     flash.color.setHex(hex);
     flash.intensity = big ? 4.5 : 3;
+    if (sounds) sounds.burst(p, big);
     const c = new THREE.Color(hex),
       c2 = new THREE.Color(palette[(Math.random() * palette.length) | 0]);
     const n = low ? 80 : big ? 260 : 170,
@@ -68,6 +70,7 @@ export function createFireworks(scene) {
     const mesh = new THREE.Mesh(rocketGeo, rocketMat);
     mesh.position.set(x, 2, z);
     scene.add(mesh);
+    if (sounds) sounds.launch(mesh.position);
     rockets.push({
       m: mesh,
       ty: h || 70 + Math.random() * 50,

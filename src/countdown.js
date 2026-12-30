@@ -2,7 +2,8 @@
 // "Play the last 10 seconds" demo, and the celebration at zero.
 import { $ } from './config.js';
 
-export function createCountdown({ drawScreen, finale, randLaunch }) {
+// sounds (optional) plays the countdown beeps and the cheer at midnight.
+export function createCountdown({ drawScreen, finale, randLaunch, sounds = null }) {
   const TARGET = new Date(2027, 0, 1, 0, 0, 0).getTime();
   let demoEnd = 0,
     celebrated = false;
@@ -21,6 +22,7 @@ export function createCountdown({ drawScreen, finale, randLaunch }) {
         $('clock').style.display = 'none';
         $('title').textContent = 'Welcome, 2027';
         drawScreen('2027', 'Happy New Year!');
+        if (sounds) sounds.midnight();
         finale();
         setTimeout(finale, 3500);
         if (demoEnd)
@@ -46,6 +48,7 @@ export function createCountdown({ drawScreen, finale, randLaunch }) {
         $('big').textContent = secondsLeft;
         $('big').style.opacity = 1;
         drawScreen(String(secondsLeft), 'Get ready!');
+        if (sounds) sounds.beep(secondsLeft);
         randLaunch(false);
       } else {
         $('big').style.opacity = 0;

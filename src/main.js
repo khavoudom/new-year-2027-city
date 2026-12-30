@@ -21,6 +21,7 @@ import { createSearchlights } from './searchlights.js';
 import { createFireworks } from './fireworks.js';
 import { createCameraControls } from './cameraControls.js';
 import { createCountdown } from './countdown.js';
+import { createSounds } from './audio/index.js';
 
 function start() {
   const canvas = $('scene');
@@ -52,7 +53,8 @@ function start() {
   createPlazaStringLights(scene);
   const animateCrowd = createCrowd(scene, bldgs);
   const sweepBeams = createSearchlights(scene);
-  const fireworks = createFireworks(scene);
+  const sounds = createSounds(camera, $('sound'));
+  const fireworks = createFireworks(scene, sounds);
 
   // controls and countdown
   const cameraControls = createCameraControls(canvas, camera, fireworks);
@@ -60,6 +62,7 @@ function start() {
     drawScreen: tower.drawScreen,
     finale: fireworks.finale,
     randLaunch: fireworks.randLaunch,
+    sounds,
   });
 
   // animation loop
