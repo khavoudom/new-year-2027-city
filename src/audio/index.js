@@ -1,17 +1,16 @@
-// Sets up all sounds and the Sound button. Every sound does nothing until sound is on.
+// Sets up all sounds and the Sound button. All sounds are made in code, no files.
+// Sound is on by default; every sound waits quietly until the browser allows audio.
 import { createAudioEngine } from './context.js';
-import { createFireworkSounds } from './fireworks.js';
-import { createCrowdSounds } from './crowd.js';
+import { createFireworkSounds } from './fireworks/index.js';
+import { createCrowdSounds } from './crowd/index.js';
 import { createCountdownSounds } from './countdown.js';
 import { createSoundToggle } from './toggle.js';
-import { loadSoundFiles } from './files.js';
 
 export function createSounds(camera, button) {
   const engine = createAudioEngine();
-  const files = loadSoundFiles(engine);
-  const fireworks = createFireworkSounds(engine, camera, files);
-  const crowd = createCrowdSounds(engine, files);
-  const countdown = createCountdownSounds(engine, files);
+  const fireworks = createFireworkSounds(engine, camera);
+  const crowd = createCrowdSounds(engine);
+  const countdown = createCountdownSounds(engine);
   createSoundToggle(button, engine);
   return {
     launch: fireworks.launch,
