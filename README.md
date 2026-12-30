@@ -22,6 +22,7 @@ npx serve .
 
 - `index.html` page and HUD
 - `style.css` styles
+- `favicon.svg` fire tab icon, and `apple-touch-icon.png` the same flame for phone home screens
 - `src/main.js` builds the city from the modules below and runs the animation loop
 - `src/config.js` device checks (phone lite mode), map layout, bridge positions, shared helpers
 - `src/renderer.js` WebGL renderer, scene and camera
