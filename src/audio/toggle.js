@@ -1,8 +1,11 @@
-// The Sound on/off button. Sound is on by default: it starts when the page loads if
-// the browser allows it, and otherwise at the visitor's first tap, click, drag,
-// scroll or key press. Turning it off with the button is remembered on this device.
+// The Sound on/off button. The page tries to play sound when it opens. If the browser
+// allows that, sound simply plays. If the browser blocks it, sound is off, the button
+// says so, and a click on the button turns it on. Turning sound off with the button is
+// remembered on this device.
 const STORAGE_KEY = 'ny2027-sound';
-const FIRST_TOUCH_EVENTS = ['pointerdown', 'touchstart', 'keydown', 'wheel'];
+// How long the browser gets to start the sound before it counts as blocked, in
+// milliseconds, once the page is drawing.
+const PATIENCE = 1000;
 
 function turnedOffBefore() {
   try {
@@ -23,13 +26,17 @@ function remember(on) {
 export function createSoundToggle(button, engine) {
   if (!button) return;
   const show = (on) => {
-    button.textContent = on ? '🔊 Sound on' : '🔇 Sound off';
+    button.textContent = on ? '🔊 Sound on' : '🔇 Turn on sound';
     if (button.setAttribute) button.setAttribute('aria-pressed', on ? 'true' : 'false');
   };
 
+  let check = null;
+
   button.addEventListener('click', (event) => {
     event.stopPropagation();
-    const on = !engine.enabled;
+    clearTimeout(check);
+    // sound that is still held back counts as off, so a click turns it on
+    const on = !engine.ready;
     const working = engine.setEnabled(on);
     remember(on);
     show(working);
@@ -41,14 +48,13 @@ export function createSoundToggle(button, engine) {
     return;
   }
 
-  // try to start right away; browsers that block it will wait for the first touch
-  show(engine.setEnabled(true));
-  if (typeof window === 'undefined' || !window.addEventListener) return;
-  const startOnFirstTouch = (event) => {
-    FIRST_TOUCH_EVENTS.forEach((name) => window.removeEventListener(name, startOnFirstTouch, true));
-    // a tap on the button itself is handled by the button
-    if (event.target === button) return;
-    if (engine.enabled) engine.setEnabled(true);
-  };
-  FIRST_TOUCH_EVENTS.forEach((name) => window.addEventListener(name, startOnFirstTouch, true));
+  // try to play right away; the button says "on" only if the sound really started
+  show(false);
+  if (!engine.setEnabled(true)) return;
+  requestAnimationFrame(() => {
+    check = setTimeout(() => {
+      if (!engine.ready) engine.setEnabled(false);
+      show(engine.ready);
+    }, PATIENCE);
+  });
 }

@@ -1,5 +1,5 @@
 // Sets up all sounds and the Sound button. All sounds are made in code, no files.
-// Sound is on by default; every sound waits quietly until the browser allows audio.
+// Sound plays by itself if the browser allows it, and otherwise once the button is clicked.
 import { createAudioEngine } from './context.js';
 import { createFireworkSounds } from './fireworks/index.js';
 import { createCrowdSounds } from './crowd/index.js';

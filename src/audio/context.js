@@ -1,5 +1,5 @@
 // The sound engine: one AudioContext and the mixing desk from graph.js. Browsers may
-// hold audio back until the visitor taps; toggle.js starts it at the first tap.
+// block audio until the visitor clicks; toggle.js checks that and runs the Sound button.
 // Sound pauses while the tab is hidden.
 import { lite } from '../config.js';
 import { buildGraph } from './graph.js';

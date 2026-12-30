@@ -9,7 +9,7 @@ Live site: https://new-year-2027-city.vercel.app
 - Tower with a big countdown screen
 - Drag to orbit, scroll or pinch to zoom, tap the sky to launch fireworks
 - "Play the last 10 seconds" button to preview the midnight finale
-- Sound: fireworks, crowd cheers and countdown beeps, on by default (it starts at your first tap if the browser blocks it); the Sound button mutes it
+- Sound: fireworks, crowd cheers and countdown beeps, plays by itself if the browser allows it, and otherwise after a click on the Sound button, which also mutes it
 
 ## Run locally
 
@@ -47,6 +47,6 @@ npx serve .
 - `src/fireworks.js` rockets, bursts and particles
 - `src/camera/` the camera: `view.js` where it sits (high over the whole city by default, down to the plaza facing the tower; height moves it straight up and down like a lift, never inside a building), `lens.js` fits the view to the device: phone, tablet, laptop or wide monitor, `panel.js` the Camera panel, `keys.js` keyboard (A/D side, W/S height, Q/E distance), `taps.js` tap the sky to launch fireworks, `storage.js` remembers the chosen view, `index.js` drag, zoom and sway
 - `src/countdown.js` countdown, the last 10 seconds demo and the celebration
-- `src/audio/` makes every sound in code, with no sound files: firework launches, bangs with echoes off the buildings, crackle and sizzle (`fireworks/`), the crowd murmur and cheers (`crowd/`), countdown beeps, and the Sound on/off button. Sound is on by default and starts at the first tap if the browser holds it back
+- `src/audio/` makes every sound in code, with no sound files: firework launches, bangs with echoes off the buildings, crackle and sizzle (`fireworks/`), the crowd murmur and cheers (`crowd/`), countdown beeps, and the Sound on/off button. Sound plays by itself if the browser allows it, and otherwise after a click on the button
 
 The code uses plain JavaScript modules, so open it through a local server (as above), not by double-clicking `index.html`.
