@@ -1,38 +1,59 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="en">
-<head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
-<title>New Year 2027</title>
-<meta name="description" content="A 3D city at night celebrating the international New Year 2027, with a live countdown to midnight, crowds, searchlights and fireworks.">
-<link href="https://fonts.googleapis.com/css2?family=Big+Shoulders+Display:wght@700;900&family=DM+Sans:wght@400;600&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="style.css">
-</head>
-<body>
-<div id="load">Building the city…</div>
-<canvas id="scene" aria-label="3D city celebrating New Year. Drag to look around, tap the sky to launch fireworks."></canvas>
-<div class="hud">
-  <div class="top">
-    <h1 id="title">Countdown to 2027</h1>
-    <p>Midnight on January 1, your local time</p>
-    <div class="clock" id="clock">
-      <div><b id="d">0</b><span>days</span></div>
-      <div><b id="h">00</b><span>hours</span></div>
-      <div><b id="m">00</b><span>minutes</span></div>
-      <div><b id="s">00</b><span>seconds</span></div>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>New Year 2027</title>
+    <meta
+      name="description"
+      content="A 3D city at night celebrating the international New Year 2027, with a live countdown to midnight, crowds, searchlights and fireworks."
+    />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Big+Shoulders+Display:wght@700;900&family=DM+Sans:wght@400;600&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="style.css" />
+  </head>
+  <body>
+    <!-- Loading screen -->
+    <div id="load">Building the city…</div>
+
+    <!-- 3D city -->
+    <canvas
+      id="scene"
+      aria-label="3D city celebrating New Year. Drag to look around, tap the sky to launch fireworks."
+    ></canvas>
+
+    <!-- HUD: countdown, messages and buttons over the city -->
+    <div class="hud">
+      <div class="top">
+        <h1 id="title">Countdown to 2027</h1>
+        <p>Midnight on January 1, your local time</p>
+        <div class="clock" id="clock">
+          <div><b id="d">0</b><span>days</span></div>
+          <div><b id="h">00</b><span>hours</span></div>
+          <div><b id="m">00</b><span>minutes</span></div>
+          <div><b id="s">00</b><span>seconds</span></div>
+        </div>
+      </div>
+      <div>
+        <div id="big"></div>
+        <div id="happy">Happy New Year 2027!</div>
+      </div>
+      <div>
+        <div class="bar">
+          <button id="demo" type="button">Play the last 10 seconds</button>
+          <button id="fw" class="ghost" type="button">Fireworks</button>
+          <button id="spin" class="ghost" type="button">Stop camera</button>
+        </div>
+        <p class="hint">
+          Drag to look around. Scroll or pinch to zoom. Tap the sky to launch fireworks.
+        </p>
+      </div>
     </div>
-  </div>
-  <div><div id="big"></div><div id="happy">Happy New Year 2027!</div></div>
-  <div>
-    <div class="bar">
-      <button id="demo" type="button">Play the last 10 seconds</button>
-      <button id="fw" class="ghost" type="button">Fireworks</button>
-      <button id="spin" class="ghost" type="button">Stop camera</button>
-    </div>
-    <p class="hint">Drag to look around. Scroll or pinch to zoom. Tap the sky to launch fireworks.</p>
-  </div>
-</div>
-<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
-<script type="module" src="src/main.js"></script>
-</body>
+
+    <!-- Three.js r128, then the city code -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+    <script type="module" src="src/main.js"></script>
+  </body>
 </html>
