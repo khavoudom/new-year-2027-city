@@ -18,7 +18,10 @@ body {
   height: 100%;
   background: #050816;
   color: var(--ink);
-  font: 16px/1.5 'DM Sans', system-ui, sans-serif;
+  font:
+    16px/1.5 'DM Sans',
+    system-ui,
+    sans-serif;
   overflow: hidden;
 }
 
@@ -48,7 +51,9 @@ body {
 
 /* Title and countdown clock */
 .top h1 {
-  font: 900 clamp(30px, 6vw, 52px)/1.05 'Big Shoulders Display', sans-serif;
+  font:
+    900 clamp(30px, 6vw, 52px)/1.05 'Big Shoulders Display',
+    sans-serif;
   margin: 0;
   color: var(--gold);
   text-shadow: 0 0 24px rgba(255, 201, 74, 0.5);
@@ -75,7 +80,9 @@ body {
 }
 .clock b {
   display: block;
-  font: 900 34px/1 'Big Shoulders Display', sans-serif;
+  font:
+    900 34px/1 'Big Shoulders Display',
+    sans-serif;
 }
 .clock span {
   font-size: 13px;
@@ -84,14 +91,18 @@ body {
 
 /* Big numbers for the last 10 seconds, and the Happy New Year message */
 #big {
-  font: 900 clamp(120px, 30vw, 300px)/1 'Big Shoulders Display', sans-serif;
+  font:
+    900 clamp(120px, 30vw, 300px)/1 'Big Shoulders Display',
+    sans-serif;
   color: #fff;
   text-shadow: 0 0 50px var(--pink);
   opacity: 0;
   transition: opacity 0.2s;
 }
 #happy {
-  font: 900 clamp(44px, 10vw, 110px)/1 'Big Shoulders Display', sans-serif;
+  font:
+    900 clamp(44px, 10vw, 110px)/1 'Big Shoulders Display',
+    sans-serif;
   color: var(--gold);
   text-shadow: 0 0 40px rgba(255, 95, 162, 0.8);
   display: none;
@@ -106,7 +117,9 @@ body {
   pointer-events: auto;
 }
 button {
-  font: 600 16px 'DM Sans', sans-serif;
+  font:
+    600 16px 'DM Sans',
+    sans-serif;
   min-height: 44px;
   padding: 0 18px;
   border: 0;
@@ -131,6 +144,81 @@ button:focus-visible {
   color: var(--soft);
   margin-top: 8px;
   pointer-events: none;
+}
+
+/* Camera panel on the right: height and distance sliders, Reset view */
+.camera-panel {
+  position: fixed;
+  right: 12px;
+  top: 50%;
+  transform: translateY(-50%);
+  width: 250px;
+  padding: 8px 12px 10px;
+  background: rgba(8, 12, 40, 0.75);
+  border: 1px solid rgba(255, 255, 255, 0.2);
+  border-radius: 12px;
+  backdrop-filter: blur(4px);
+  color: var(--ink);
+  font:
+    600 14px 'DM Sans',
+    sans-serif;
+  z-index: 2;
+}
+.camera-panel:not([open]) {
+  width: auto;
+  padding: 0;
+}
+.camera-panel summary {
+  min-height: 40px;
+  padding: 0 12px;
+  display: flex;
+  align-items: center;
+  cursor: pointer;
+  list-style: none;
+}
+.camera-panel summary::-webkit-details-marker {
+  display: none;
+}
+.camera-panel[open] summary {
+  padding: 0;
+}
+.camera-row {
+  display: grid;
+  grid-template-columns: 64px 36px 1fr 36px;
+  gap: 6px;
+  align-items: center;
+  margin-top: 8px;
+}
+.camera-row span {
+  color: var(--soft);
+  font-weight: 400;
+  text-align: left;
+}
+.camera-row button {
+  min-height: 36px;
+  padding: 0;
+  font-size: 14px;
+}
+.camera-row input {
+  width: 100%;
+  accent-color: var(--gold);
+}
+.camera-reset {
+  width: 100%;
+  min-height: 36px;
+  margin-top: 10px;
+  font-size: 14px;
+}
+.camera-keys {
+  margin: 8px 0 0;
+  color: var(--soft);
+  font-size: 12px;
+  font-weight: 400;
+}
+@media (hover: none) {
+  .camera-keys {
+    display: none;
+  }
 }
 
 /* Loading screen and error messages */

@@ -19,7 +19,7 @@ import { createTower } from './tower.js';
 import { createCrowd } from './crowd.js';
 import { createSearchlights } from './searchlights.js';
 import { createFireworks } from './fireworks.js';
-import { createCameraControls } from './cameraControls.js';
+import { createCameraControls } from './camera/index.js';
 import { createCountdown } from './countdown.js';
 import { createSounds } from './audio/index.js';
 
