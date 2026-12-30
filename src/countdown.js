@@ -2,8 +2,15 @@
 // "Play the last 10 seconds" demo, and the celebration at zero.
 import { $ } from './config.js';
 
+// How long the big celebration goes on after midnight, and when the whole crowd cheers
+// again during it, in seconds.
+const CELEBRATION = 30;
+const CHEERS = [7, 14, 21, 28];
+// The demo goes back to the countdown a little later, once the last rockets have faded.
+const DEMO_END = CELEBRATION + 4;
+
 // sounds (optional) plays the countdown beeps and the cheer at midnight.
-export function createCountdown({ drawScreen, finale, randLaunch, sounds = null }) {
+export function createCountdown({ drawScreen, startShow, randLaunch, sounds = null }) {
   const TARGET = new Date(2027, 0, 1, 0, 0, 0).getTime();
   let demoEnd = 0,
     celebrated = false;
@@ -12,6 +19,9 @@ export function createCountdown({ drawScreen, finale, randLaunch, sounds = null 
     return demoEnd ? demoEnd - Date.now() : TARGET - Date.now();
   }
   let lastSec = null;
+  // what is still to come in a celebration; starting the demo again cancels it
+  let timers = [];
+  const later = (seconds, action) => timers.push(setTimeout(action, seconds * 1000));
   function tick() {
     const msLeft = remaining();
     if (msLeft <= 0) {
@@ -23,17 +33,17 @@ export function createCountdown({ drawScreen, finale, randLaunch, sounds = null 
         $('title').textContent = 'Welcome, 2027';
         drawScreen('2027', 'Happy New Year!');
         if (sounds) sounds.midnight();
-        finale();
-        setTimeout(finale, 3500);
+        startShow(CELEBRATION);
+        if (sounds) CHEERS.forEach((seconds) => later(seconds, () => sounds.cheer(1)));
         if (demoEnd)
-          setTimeout(() => {
+          later(DEMO_END, () => {
             demoEnd = 0;
             celebrated = false;
             $('happy').style.display = 'none';
             $('clock').style.display = '';
             $('title').textContent = 'Countdown to 2027';
             lastSec = null;
-          }, 12000);
+          });
       }
       return;
     }
@@ -64,6 +74,9 @@ export function createCountdown({ drawScreen, finale, randLaunch, sounds = null 
     }
   }
   $('demo').addEventListener('click', () => {
+    timers.forEach(clearTimeout);
+    timers = [];
+    startShow(0);
     demoEnd = Date.now() + 10000;
     celebrated = false;
     lastSec = null;
