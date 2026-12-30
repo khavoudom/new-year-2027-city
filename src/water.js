@@ -1,6 +1,5 @@
 // The river, the canal, the curved bridges over them and the floating lanterns.
 import {
-
   CANAL_X,
   RIVER_BRIDGES,
   CANAL_BRIDGES,

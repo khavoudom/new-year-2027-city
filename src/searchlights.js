@@ -1,6 +1,7 @@
 // Coloured searchlights sweeping the sky. Each one is a lamp on a pedestal on the
 // ground; the beam comes out of the lamp's lens, starts narrow and bright, and
 // widens and fades as it goes up.
+import { SEARCHLIGHT_SPOTS } from './config.js';
 
 // How the parts sit on top of each other (world units).
 const PEDESTAL_HEIGHT = 1;
@@ -65,15 +66,7 @@ export function createSearchlights(scene) {
   const beamFade = makeBeamFade();
   const glowTex = makeGlow();
 
-  const beamSpots = [
-    [-40, -40],
-    [40, -40],
-    [-60, 20],
-    [60, 20],
-    [0, 60],
-    [-25, -100],
-    [25, -100],
-  ];
+  const beamSpots = SEARCHLIGHT_SPOTS;
   beamSpots.forEach(([x, z], i) => {
     const color = new THREE.Color().setHSL(i / beamSpots.length, 0.8, 0.7);
 

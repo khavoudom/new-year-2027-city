@@ -1,6 +1,5 @@
 // 3D cars with head and tail lights, driving the roads and over the bridges.
 import {
-
   low,
   CANAL_X,
   RIVER_BRIDGES,

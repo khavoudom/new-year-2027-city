@@ -27,3 +27,26 @@ export const GS = 320;
 // Centre lines of the roads (the same values are used for both directions).
 export const roadXs = [];
 for (let k = -7; k <= 6; k++) roadXs.push(11 + 22 * k);
+
+// Searchlights on the ground (x, z). Building lots that hold one are left as parks.
+export const SEARCHLIGHT_SPOTS = [
+  [-40, -40],
+  [40, -40],
+  [-60, 20],
+  [60, 20],
+  [0, 60],
+  [-25, -100],
+  [25, -100],
+];
+
+// Building lots are 22 units apart. Buildings stay inside the inner edge of the sidewalk.
+export const LOT_SPACING = 22;
+export const LOT_INNER = 7.6;
+
+// Lots (x, z) used by the Phnom Penh landmarks instead of a building.
+export const LANDMARK_LOTS = {
+  palace: [22, -44],
+  monument: [-44, 44],
+  garden: [44, 44],
+  watPhnom: [-22, 66],
+};

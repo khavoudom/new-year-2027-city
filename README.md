@@ -30,7 +30,8 @@ npx serve .
 - `src/plaza.js` ground, the central plaza, its lamps and string lights
 - `src/water.js` river, canal, curved bridges and floating lanterns
 - `src/boats.js` riverboats and canal boats
-- `src/buildings.js` buildings with different shapes and window colours
+- `src/buildings/` city buildings, one file per type: skyscraper, office tower, hotel, apartment block, shopping mall, shophouses, restaurant, supermarket, school, hospital, museum; `index.js` places them on the blocks, `builder.js`, `batch.js`, `materials.js` and `textures.js` are shared
+- `src/landmarks/` Phnom Penh landmarks: Royal Palace Throne Hall, Independence Monument, a garden with a fountain, Wat Phnom
 - `src/cityGround.js` roads, sidewalks, parks and the lamp glow on the ground
 - `src/trees.js` park trees and street trees
 - `src/lamps.js` street lamps

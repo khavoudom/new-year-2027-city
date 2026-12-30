@@ -173,7 +173,7 @@ export function createBillboards(scene, bldgs, lampSpots) {
     return best;
   }
   bldgs.forEach((b) => {
-    if (b.h < 20) return;
+    if (b.h < 20 || b.noAds) return;
     const r = Math.random();
     const toPlaza = AD_CENTER.clone()
       .sub(new THREE.Vector3(b.x, 0, b.z))
@@ -181,6 +181,7 @@ export function createBillboards(scene, bldgs, lampSpots) {
       .normalize();
     if (r < 0.2) {
       // sign fixed flat on the wall that faces the plaza
+      if (b.noWallAds) return;
       const face = wallFace(b, toPlaza);
       if (face.width < 5) return;
       const digital = Math.random() < 0.45,
@@ -196,6 +197,7 @@ export function createBillboards(scene, bldgs, lampSpots) {
       adBoard(w, h, digital, pos, pos.clone().add(normal), true);
     } else if (r < 0.27) {
       // a few rooftop billboards on two legs
+      if (b.noRoofAds) return;
       const digital = Math.random() < 0.5,
         w = Math.min(10, Math.max(6, b.w)),
         h = w * 0.5,

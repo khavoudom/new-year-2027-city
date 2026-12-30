@@ -1,5 +1,9 @@
 // Trees in the parks and along the sidewalks.
-import { low, CANAL_X } from './config.js';
+import { low, CANAL_X, SEARCHLIGHT_SPOTS } from './config.js';
+
+// true when (x, z) is too close to a searchlight to plant a tree
+const nearSearchlight = (x, z) =>
+  SEARCHLIGHT_SPOTS.some(([sx, sz]) => Math.hypot(x - sx, z - sz) < 2.6);
 
 export function createTrees(scene, parks, bldgs) {
   // trees in the parks
@@ -27,6 +31,7 @@ export function createTrees(scene, parks, bldgs) {
         const tx = px + (Math.random() - 0.5) * 12,
           tz = pz + (Math.random() - 0.5) * 12;
         if (Math.abs(tx - px) < 1.2 || Math.abs(tz - pz) < 1.2) continue;
+        if (nearSearchlight(tx, tz)) continue;
         const sc = 0.8 + Math.random() * 0.6;
         dummy.position.set(tx, 0.8 * sc, tz);
         dummy.scale.setScalar(sc);
@@ -49,12 +54,13 @@ export function createTrees(scene, parks, bldgs) {
   // street trees along the sidewalks of every block, where there is room
   {
     const spots = [],
+      // half size of a building along x and z (buildings that know their size give it exactly)
+      halfX = (b) => (b.hx !== undefined ? b.hx : b.round ? b.w * 0.6 : Math.max(b.w, b.d) * 0.72),
+      halfZ = (b) => (b.hz !== undefined ? b.hz : b.round ? b.w * 0.6 : Math.max(b.w, b.d) * 0.72),
       clear = (tx, tz) =>
         !bldgs.some(
-          (b) =>
-            Math.abs(tx - b.x) < (b.round ? b.w * 0.6 : Math.max(b.w, b.d) * 0.72) + 0.6 &&
-            Math.abs(tz - b.z) < (b.round ? b.w * 0.6 : Math.max(b.w, b.d) * 0.72) + 0.6,
-        );
+          (b) => Math.abs(tx - b.x) < halfX(b) + 0.6 && Math.abs(tz - b.z) < halfZ(b) + 0.6,
+        ) && !nearSearchlight(tx, tz);
     for (let gx = -7; gx <= 7; gx++)
       for (let gz = -7; gz <= 7; gz++) {
         const cx = gx * 22,
