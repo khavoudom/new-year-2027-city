@@ -25,10 +25,13 @@ body {
   overflow: hidden;
 }
 
-/* 3D canvas that fills the screen */
+/* 3D canvas that fills the screen. It needs a set size: on sharp (Retina) screens it is
+   drawn with more pixels than the window has, and would otherwise spill off the edges */
 #scene {
   position: fixed;
   inset: 0;
+  width: 100%;
+  height: 100%;
   touch-action: none;
   cursor: grab;
 }
@@ -146,7 +149,7 @@ button:focus-visible {
   pointer-events: none;
 }
 
-/* Camera panel on the right: height and distance sliders, Reset view */
+/* Camera panel on the right: side, height and distance sliders, Reset view */
 .camera-panel {
   position: fixed;
   right: 12px;
@@ -218,6 +221,69 @@ button:focus-visible {
 @media (hover: none) {
   .camera-keys {
     display: none;
+  }
+}
+
+/* A phone held upright: turn the whole page sideways, so the city is always wide.
+   src/screen.js uses the same media query to turn touches to match */
+@media (orientation: portrait) and (pointer: coarse) and (max-width: 699px) {
+  body {
+    position: fixed;
+    top: 0;
+    left: 100vw;
+    width: 100vh;
+    width: 100dvh;
+    height: 100vw;
+    transform: rotate(90deg);
+    transform-origin: top left;
+  }
+}
+
+/* Short screens, such as a phone: smaller title, clock and buttons */
+@media (max-height: 499px),
+  (orientation: portrait) and (pointer: coarse) and (max-width: 699px) {
+  .hud {
+    padding: 8px 12px;
+  }
+  .top h1 {
+    font-size: 28px;
+  }
+  .top p {
+    margin-top: 0;
+    font-size: 12px;
+  }
+  .clock {
+    gap: 6px;
+    margin-top: 4px;
+  }
+  .clock div {
+    width: 58px;
+    padding: 4px 6px;
+  }
+  .clock b {
+    font-size: 24px;
+  }
+  .clock span {
+    display: block;
+    font-size: 11px;
+    line-height: 1.2;
+  }
+  #big {
+    font-size: 130px;
+  }
+  #happy {
+    font-size: 64px;
+  }
+  .bar button {
+    padding: 0 14px;
+    font-size: 14px;
+  }
+  .hint {
+    display: none;
+  }
+  .camera-panel {
+    top: 8px;
+    transform: none;
   }
 }
 

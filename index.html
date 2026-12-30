@@ -55,9 +55,15 @@
       </div>
     </div>
 
-    <!-- Camera panel: move the camera up, down, nearer or farther -->
+    <!-- Camera panel: move the camera left, right, up, down, nearer or farther -->
     <details id="camera-panel" class="camera-panel" open>
       <summary>🎥 Camera</summary>
+      <div class="camera-row">
+        <span>Side</span>
+        <button id="cam-left" class="ghost" type="button" aria-label="Camera left">◀</button>
+        <input id="cam-side" type="range" min="0" max="100" value="97" aria-label="Camera side" />
+        <button id="cam-right" class="ghost" type="button" aria-label="Camera right">▶</button>
+      </div>
       <div class="camera-row">
         <span>Height</span>
         <button id="cam-down" class="ghost" type="button" aria-label="Camera down">▼</button>
@@ -66,7 +72,7 @@
           type="range"
           min="0"
           max="100"
-          value="0"
+          value="73"
           aria-label="Camera height"
         />
         <button id="cam-up" class="ghost" type="button" aria-label="Camera up">▲</button>
@@ -79,13 +85,13 @@
           type="range"
           min="0"
           max="100"
-          value="60"
+          value="97"
           aria-label="Camera distance"
         />
         <button id="cam-far" class="ghost" type="button" aria-label="Camera farther">+</button>
       </div>
       <button id="cam-reset" class="ghost camera-reset" type="button">Reset view</button>
-      <p class="camera-keys">Keys: W / S height, Q / E distance</p>
+      <p class="camera-keys">Keys: A / D side, W / S height, Q / E distance</p>
     </details>
 
     <!-- Three.js r128, then the city code -->

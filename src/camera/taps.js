@@ -1,11 +1,15 @@
 // A tap on the sky (a press and release without dragging) launches a firework
 // where the sky was tapped.
+import { pointOnScreen, screenSize } from '../screen.js';
+
 export function listenForTaps(canvas, camera, launch, wasTap) {
   const ray = new THREE.Raycaster();
   const mouse = new THREE.Vector2();
   canvas.addEventListener('pointerup', (e) => {
     if (!wasTap()) return;
-    mouse.set((e.clientX / innerWidth) * 2 - 1, -(e.clientY / innerHeight) * 2 + 1);
+    const { x, y } = pointOnScreen(e);
+    const { width, height } = screenSize();
+    mouse.set((x / width) * 2 - 1, -(y / height) * 2 + 1);
     ray.setFromCamera(mouse, camera);
     const direction = ray.ray.direction;
     const origin = ray.ray.origin;

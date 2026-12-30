@@ -1,5 +1,6 @@
 // WebGL renderer, scene and camera setup.
 import { $, lite } from './config.js';
+import { screenSize } from './screen.js';
 
 // Returns null when the device can't show WebGL.
 export function createRenderer(canvas) {
@@ -38,8 +39,7 @@ export function createScene() {
 export function createCamera(renderer) {
   const camera = new THREE.PerspectiveCamera(55, 1, 0.5, 1200);
   function resize() {
-    const w = innerWidth,
-      h = innerHeight;
+    const { width: w, height: h } = screenSize();
     renderer.setSize(w, h, false);
     camera.aspect = w / h;
     camera.updateProjectionMatrix();

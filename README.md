@@ -26,6 +26,7 @@ npx serve .
 - `favicon.svg` fire tab icon, and `apple-touch-icon.png` the same flame for phone home screens
 - `src/main.js` builds the city from the modules below and runs the animation loop
 - `src/config.js` device checks (phone lite mode), map layout, bridge positions, shared helpers
+- `src/screen.js` screen size and touch positions; a phone held upright shows the page turned sideways, so the city is always wide
 - `src/renderer.js` WebGL renderer, scene and camera
 - `src/lighting.js` night sky light, moon and stars
 - `src/plaza.js` ground, the central plaza, its lamps and string lights
@@ -44,7 +45,7 @@ npx serve .
 - `src/crowd.js` the crowd of people and their handheld lights
 - `src/searchlights.js` searchlight beams
 - `src/fireworks.js` rockets, bursts and particles
-- `src/camera/` the camera: `view.js` where it sits (on the plaza at balcony height by default, up to a high overview, never inside a building), `lens.js` wider view on tall phone screens, `panel.js` the Camera panel, `keys.js` keyboard (W/S height, Q/E distance), `taps.js` tap the sky to launch fireworks, `storage.js` remembers the chosen view, `index.js` drag, zoom and spin
+- `src/camera/` the camera: `view.js` where it sits (high over the whole city by default, down to the plaza facing the tower; height moves it straight up and down like a lift, never inside a building), `lens.js` fits the view to the device: phone, tablet, laptop or wide monitor, `panel.js` the Camera panel, `keys.js` keyboard (A/D side, W/S height, Q/E distance), `taps.js` tap the sky to launch fireworks, `storage.js` remembers the chosen view, `index.js` drag, zoom and sway
 - `src/countdown.js` countdown, the last 10 seconds demo and the celebration
 - `src/audio/` makes every sound in code, with no sound files: firework launches, bangs with echoes off the buildings, crackle and sizzle (`fireworks/`), the crowd murmur and cheers (`crowd/`), countdown beeps, and the Sound on/off button. Sound is on by default and starts at the first tap if the browser holds it back
 
