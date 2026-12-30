@@ -10,11 +10,16 @@ import {
   RB_RISE,
   curveY,
   SEARCHLIGHT_SPOTS,
+  roadXs,
 } from './config.js';
 
 // Roads run along x = 11 + 22k and z = 11 + 22k. The two next to the centre lines
-// (at -11 and 11) are the busy avenues; their sidewalks are 2 to 3.4 units from the road's middle.
+// (at -11 and 11) are the busy avenues; people stand 2.5 to 3.4 units from the road's middle.
 const AVENUES = [-11, 11];
+
+// Nobody stands within this distance of the middle of a road that cars use.
+const ROAD_HALF = 2.5;
+const onRoad = (roads, position) => roads.some((road) => Math.abs(position - road) < ROAD_HALF);
 
 // Tries a spot maker until it finds a free spot, giving up after a few tries.
 function findSpot(make, isFree) {
@@ -49,7 +54,7 @@ export function createCrowd(scene, obstacles = []) {
     low ? 350 : 700,
     () => {
       const a = Math.random() * Math.PI * 2;
-      const r = Math.sqrt(Math.random()) * 31;
+      const r = Math.sqrt(Math.random()) * 30;
       return [Math.cos(a) * r, Math.sin(a) * r];
     },
     (x, z) => Math.hypot(x, z + 30) >= 7,
@@ -59,23 +64,27 @@ export function createCrowd(scene, obstacles = []) {
   add(
     low ? 150 : 300,
     () => [(Math.random() - 0.5) * 260, -70 + randomSide() * (17.8 + Math.random() * 1.8)],
-    (x, z) => Math.abs(x - CANAL_X) >= 10 && offBuildings(x, z),
+    (x, z) =>
+      Math.abs(x - CANAL_X) >= 10 && !onRoad(RIVER_BRIDGES, x) && offBuildings(x, z),
   );
 
   // both canal banks
   add(
     low ? 150 : 300,
     () => [CANAL_X + randomSide() * (9.5 + Math.random() * 3), -140 + Math.random() * 260],
-    (x, z) => Math.abs(z + 70) >= 19 && offBuildings(x, z),
+    (x, z) => Math.abs(z + 70) >= 19 && !onRoad(roadXs, z) && offBuildings(x, z),
   );
 
-  // sidewalks of the avenues next to the centre lines
+  // sidewalks of the avenues next to the centre lines, but not on the crossings
   add(
     low ? 150 : 300,
     () => {
-      const along = randomSide() * (34 + Math.random() * 100);
+      // starting past the corners where cars turn to go around the plaza
+      let along;
+      do along = randomSide() * (39 + Math.random() * 95);
+      while (onRoad(roadXs, along));
       const across =
-        AVENUES[(Math.random() * AVENUES.length) | 0] + randomSide() * (2.1 + Math.random() * 1.2);
+        AVENUES[(Math.random() * AVENUES.length) | 0] + randomSide() * (2.5 + Math.random() * 0.9);
       return Math.random() < 0.5 ? [along, across] : [across, along];
     },
     onLand,

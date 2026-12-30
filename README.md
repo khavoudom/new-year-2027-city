@@ -37,7 +37,7 @@ npx serve .
 - `src/cityGround.js` roads, sidewalks, parks and the lamp glow on the ground
 - `src/trees.js` park trees and street trees
 - `src/lamps.js` street lamps
-- `src/cars.js` cars driving the roads and bridges
+- `src/cars.js` cars driving the roads and bridges; `src/carRoutes.js` their routes, which go around the plaza
 - `src/billboards.js` wall screens, rooftop billboards and street billboards
 - `src/ads/` what the screens show: ad content, product drawings, heritage and history scenes
 - `src/flags.js` 2027 flags around the plaza

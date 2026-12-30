@@ -1,4 +1,8 @@
 // "2027" flag banners on poles around the plaza, swaying.
+
+// The flags stand this far from the middle: on the plaza's edge, clear of the cars.
+const FLAG_RING = 30.4;
+
 export function createFlags(scene, frameMat) {
   const flags = [];
   {
@@ -37,8 +41,8 @@ export function createFlags(scene, frameMat) {
     });
     for (let i = 0; i < 16; i++) {
       const a = (i / 16) * Math.PI * 2 + 0.1,
-        x = Math.cos(a) * 35.5,
-        z = Math.sin(a) * 35.5;
+        x = Math.cos(a) * FLAG_RING,
+        z = Math.sin(a) * FLAG_RING;
       const pole = new THREE.Mesh(new THREE.CylinderGeometry(0.1, 0.12, 9, 6), frameMat);
       pole.position.set(x, 4.5, z);
       scene.add(pole);

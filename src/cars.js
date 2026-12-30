@@ -1,4 +1,5 @@
-// 3D cars with head and tail lights, driving the roads and over the bridges.
+// 3D cars with head and tail lights, driving the roads, around the plaza and over the
+// bridges (carRoutes.js).
 import {
   low,
   CANAL_X,
@@ -11,6 +12,10 @@ import {
   curveY,
   roadXs,
 } from './config.js';
+import { createRoute, isOpenRoad } from './carRoutes.js';
+
+// half the distance between a car's front and back wheels
+const AXLE = 1.2;
 
 // road height: on a bridge follow its curve, over water with no bridge the car is hidden
 function roadY(alongX, r, pos) {
@@ -33,11 +38,13 @@ export function createCars(scene) {
       dir = Math.random() < 0.5 ? -1 : 1;
     if (!alongX && Math.abs(r - CANAL_X) < 9) continue;
     if (alongX && Math.abs(r + 70) < 21) continue;
+    if (!isOpenRoad(r, alongX)) continue;
+    const route = createRoute(r, alongX, dir);
     cars.push({
-      r: r + dir * 1.3,
+      r,
       alongX,
-      dir,
-      pos: (Math.random() - 0.5) * 300,
+      route,
+      driven: Math.random() * route.length,
       sp: 6 + Math.random() * 7,
     });
   }
@@ -105,10 +112,10 @@ export function createCars(scene) {
     localPoint = new THREE.Vector3();
   function moveCars(dt) {
     cars.forEach((car, i) => {
-      car.pos += car.dir * car.sp * dt;
-      if (car.pos > 155) car.pos = -155;
-      if (car.pos < -155) car.pos = 155;
-      const y = roadY(car.alongX, car.r, car.pos);
+      car.driven = (car.driven + car.sp * car.route.speedAt(car.driven) * dt) % car.route.length;
+      const [x, z] = car.route.at(car.driven);
+      const heightAt = ([px, pz]) => roadY(car.alongX, car.r, car.alongX ? px : pz);
+      const y = heightAt([x, z]);
       if (y === null) {
         carBody.setMatrixAt(i, HIDDEN);
         carTop.setMatrixAt(i, HIDDEN);
@@ -117,16 +124,12 @@ export function createCars(scene) {
         carPos.fill(-50, i * 12, i * 12 + 12);
         return;
       }
-      const yAhead = roadY(car.alongX, car.r, car.pos + car.dir * 1.5) || 0,
-        yBehind = roadY(car.alongX, car.r, car.pos - car.dir * 1.5) || 0,
-        pitch = Math.atan2(yAhead - yBehind, 3);
-      if (car.alongX) {
-        carObject.position.set(car.pos, y, car.r);
-        carObject.rotation.set(0, car.dir > 0 ? Math.PI / 2 : -Math.PI / 2, 0);
-      } else {
-        carObject.position.set(car.r, y, car.pos);
-        carObject.rotation.set(0, car.dir > 0 ? 0 : Math.PI, 0);
-      }
+      // point the car from its back wheels to its front wheels
+      const front = car.route.at(Math.min(car.route.length, car.driven + AXLE)),
+        back = car.route.at(Math.max(0, car.driven - AXLE)),
+        pitch = Math.atan2((heightAt(front) || 0) - (heightAt(back) || 0), AXLE * 2);
+      carObject.position.set(x, y, z);
+      carObject.rotation.set(0, Math.atan2(front[0] - back[0], front[1] - back[1]), 0);
       carObject.rotateX(-pitch);
       carObject.updateMatrix();
       const m = carObject.matrix;

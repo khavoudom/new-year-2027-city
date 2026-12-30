@@ -28,6 +28,11 @@ export const GS = 320;
 export const roadXs = [];
 for (let k = -7; k <= 6; k++) roadXs.push(11 + 22 * k);
 
+// The streets along the edges of the plaza are this far from the middle; cars use them to
+// go around it. The one at TOWER_ROAD is blocked by the tower.
+export const PLAZA_ROAD = 33;
+export const TOWER_ROAD = -33;
+
 // Searchlights on the ground (x, z). Building lots that hold one are left as parks.
 export const SEARCHLIGHT_SPOTS = [
   [-40, -40],
