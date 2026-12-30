@@ -1,24 +1,25 @@
-// Where the camera sits. It circles a point above the plaza from high up and outside
-// the tall buildings, looking down at a three-quarter angle, so the plaza, crowd,
-// river, tower and skyline fill the screen and fireworks burst in view.
+// Where the camera sits. It circles a point above the plaza at about the height of
+// mid-rise rooftops, looking slightly down at the plaza and crowd, with tall
+// buildings around and open sky above for the fireworks. Dragging can bring it
+// down to just above the street near the plaza, and zooming out lifts the view.
 // Narrow (portrait) screens get a wider lens and a little more distance.
 // The camera never goes into or right up against a building: near one, it rises
 // smoothly above the roof.
 
 export const VIEW = {
   // the point the camera looks at and circles around (above the plaza, near the tower)
-  target: { x: 0, y: 45, z: -18 },
-  distance: 220,
-  minDistance: 140,
+  target: { x: 0, y: 34, z: -18 },
+  distance: 175,
+  minDistance: 70,
   maxDistance: 330,
   // angle above the horizon, in radians
-  elevation: 0.42,
-  minElevation: 0.25,
+  elevation: 0.27,
+  minElevation: 0.02,
   maxElevation: 1.15,
   // keep at least this much space between the camera and any building or the tower
-  clearance: 10,
+  clearance: 6,
   // how far from a building the camera starts rising over it
-  fadeDistance: 34,
+  fadeDistance: 24,
   // the lens on a wide screen, and the widest it may open on a tall phone screen
   fov: 50,
   maxFov: 72,
