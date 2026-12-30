@@ -6,6 +6,11 @@ import { lite } from '../config.js';
 // How many short sounds may play at the same time.
 const MAX_VOICES = lite ? 6 : 14;
 
+// Browsers may refuse to resume audio before a tap; that is expected, so ignore it.
+function quiet(promise) {
+  if (promise && promise.catch) promise.catch(() => {});
+}
+
 export function createAudioEngine() {
   const AudioContextClass =
     typeof window !== 'undefined' ? window.AudioContext || window.webkitAudioContext : null;
@@ -40,8 +45,8 @@ export function createAudioEngine() {
     if (typeof document !== 'undefined' && document.addEventListener) {
       document.addEventListener('visibilitychange', () => {
         if (!ctx || !enabled) return;
-        if (document.hidden) ctx.suspend();
-        else ctx.resume();
+        if (document.hidden) quiet(ctx.suspend());
+        else quiet(ctx.resume());
       });
     }
     onStart.forEach((start) => start());
@@ -75,9 +80,9 @@ export function createAudioEngine() {
           enabled = false;
           return false;
         }
-        ctx.resume();
+        quiet(ctx.resume());
       } else if (ctx) {
-        ctx.suspend();
+        quiet(ctx.suspend());
       }
       return enabled;
     },

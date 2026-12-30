@@ -1,10 +1,12 @@
-// Firework sounds: a rising whoosh at launch, then a bang and a crackle when the
-// rocket bursts. Far-away fireworks are quieter and their bang arrives a little later.
+// Firework sounds: a whoosh at launch, then a bang and a crackle when the rocket bursts.
+// Recorded files are used when they have loaded; until then, sounds made in code.
+// Far-away fireworks are quieter and their bang arrives a little later.
 import { envelope } from './context.js';
+import { playBuffer } from './files.js';
 
 const SPEED_OF_SOUND = 340;
 
-export function createFireworkSounds(engine, camera) {
+export function createFireworkSounds(engine, camera, files) {
   const loudness = (position) => {
     const distance = camera.position.distanceTo(position);
     return {
@@ -14,6 +16,14 @@ export function createFireworkSounds(engine, camera) {
   };
 
   function launch(position) {
+    const recording = files.pick('launch');
+    if (recording) {
+      playBuffer(engine, recording, {
+        volume: 0.6 * loudness(position).volume,
+        rate: 0.9 + Math.random() * 0.2,
+      });
+      return;
+    }
     if (!engine.takeVoice(1.2)) return;
     const ctx = engine.context;
     const { volume } = loudness(position);
@@ -32,6 +42,16 @@ export function createFireworkSounds(engine, camera) {
   }
 
   function burst(position, big) {
+    const recording = files.pick('burst');
+    if (recording) {
+      const { volume, delay } = loudness(position);
+      playBuffer(engine, recording, {
+        volume: (big ? 1 : 0.75) * volume,
+        delay,
+        rate: (big ? 0.85 : 0.95) + Math.random() * 0.2,
+      });
+      return;
+    }
     if (!engine.takeVoice(2)) return;
     const ctx = engine.context;
     const { volume, delay } = loudness(position);
