@@ -2,6 +2,8 @@
 
 A 3D city celebrating the international New Year, built with Three.js.
 
+Live site: https://new-year-2027-city.vercel.app
+
 - Live countdown to midnight on January 1, 2027 (viewer's local time)
 - Crowd in the plaza waving lights, sweeping searchlights, fireworks over the skyline
 - Tower with a big countdown screen
