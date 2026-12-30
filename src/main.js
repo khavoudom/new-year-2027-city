@@ -50,7 +50,7 @@ function start() {
   const swayFlags = createFlags(scene, frameMat);
   const tower = createTower(scene);
   createPlazaStringLights(scene);
-  const animateCrowd = createCrowd(scene);
+  const animateCrowd = createCrowd(scene, bldgs);
   const sweepBeams = createSearchlights(scene);
   const fireworks = createFireworks(scene);
 

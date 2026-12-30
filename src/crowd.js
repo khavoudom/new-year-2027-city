@@ -2,60 +2,98 @@
 // Three kinds of people (man with cap and sparkler, woman with long hair and
 // glow stick, child in a party hat), drawn as instanced 3D rigs that wave,
 // jump, clap and dance, and all jump in the last minute.
-import { low, CANAL_X, RIVER_BRIDGES, RB_HALF, RB_RISE, curveY } from './config.js';
+import {
+  low,
+  CANAL_X,
+  RIVER_BRIDGES,
+  RB_HALF,
+  RB_RISE,
+  curveY,
+  SEARCHLIGHT_SPOTS,
+} from './config.js';
 
-export function createCrowd(scene) {
-  // crowd (instanced) + handheld lights
-  const spots = [];
-  const plazaN = low ? 350 : 700,
-    bankN = low ? 150 : 300;
-  for (let i = 0; i < plazaN; i++) {
-    let x, z;
-    do {
-      const a = Math.random() * Math.PI * 2,
-        r = Math.sqrt(Math.random()) * 31;
-      x = Math.cos(a) * r;
-      z = Math.sin(a) * r;
-    } while (Math.hypot(x, z + 30) < 7);
-    spots.push([x, z]);
+// Roads run along x = 11 + 22k and z = 11 + 22k. The two next to the centre lines
+// (at -11 and 11) are the busy avenues; their sidewalks are 2 to 3.4 units from the road's middle.
+const AVENUES = [-11, 11];
+
+// Tries a spot maker until it finds a free spot, giving up after a few tries.
+function findSpot(make, isFree) {
+  for (let attempt = 0; attempt < 30; attempt++) {
+    const spot = make();
+    if (isFree(spot[0], spot[1])) return spot;
   }
-  for (let i = 0; i < bankN; i++) {
-    const side = Math.random() < 0.5 ? -1 : 1;
-    spots.push([(Math.random() - 0.5) * 260, -70 + side * (17.8 + Math.random() * 1.8)]);
-  }
-  for (let i = 0; i < (low ? 150 : 300); i++) {
-    const side = Math.random() < 0.5 ? -1 : 1;
-    let z;
-    do {
-      z = -140 + Math.random() * 260;
-    } while (Math.abs(z + 70) < 19);
-    spots.push([CANAL_X + side * (9.5 + Math.random() * 3), z]);
-  }
+  return null;
+}
+
+// obstacles: buildings and landmarks, each with a centre (x, z) and half sizes (hx, hz)
+export function createCrowd(scene, obstacles = []) {
   const onWater = (x, z) => Math.abs(z + 70) < 19 || Math.abs(x - CANAL_X) < 10;
-  for (let i = 0; i < (low ? 150 : 300); i++) {
-    const side = Math.random() < 0.5 ? -1 : 1,
-      along = 34 + Math.random() * 100,
-      dir = Math.random() < 0.5 ? -1 : 1;
-    const sp =
-      Math.random() < 0.5
-        ? [dir * along, side * (1 + Math.random() * 2.5)]
-        : [side * (1 + Math.random() * 2.5), dir * along];
-    if (onWater(sp[0], sp[1])) {
-      i--;
-      continue;
+  const insideObstacle = (x, z) =>
+    obstacles.some((b) => Math.abs(x - b.x) < b.hx + 0.5 && Math.abs(z - b.z) < b.hz + 0.5);
+  const nearSearchlight = (x, z) =>
+    SEARCHLIGHT_SPOTS.some(([sx, sz]) => Math.hypot(x - sx, z - sz) < 1.8);
+  const onLand = (x, z) => !onWater(x, z) && !insideObstacle(x, z) && !nearSearchlight(x, z);
+  const offBuildings = (x, z) => !insideObstacle(x, z) && !nearSearchlight(x, z);
+
+  const spots = [];
+  const add = (count, make, isFree) => {
+    for (let i = 0; i < count; i++) {
+      const spot = findSpot(make, isFree);
+      if (spot) spots.push(spot);
     }
-    spots.push(sp);
-  }
-  for (let i = 0; i < (low ? 60 : 160); i++)
-    spots.push([(Math.random() - 0.5) * 8, -37 - Math.random() * 13]);
+  };
+  const randomSide = () => (Math.random() < 0.5 ? -1 : 1);
+
+  // plaza, keeping clear of the tower
+  add(
+    low ? 350 : 700,
+    () => {
+      const a = Math.random() * Math.PI * 2;
+      const r = Math.sqrt(Math.random()) * 31;
+      return [Math.cos(a) * r, Math.sin(a) * r];
+    },
+    (x, z) => Math.hypot(x, z + 30) >= 7,
+  );
+
+  // both riverbanks
+  add(
+    low ? 150 : 300,
+    () => [(Math.random() - 0.5) * 260, -70 + randomSide() * (17.8 + Math.random() * 1.8)],
+    (x, z) => Math.abs(x - CANAL_X) >= 10 && offBuildings(x, z),
+  );
+
+  // both canal banks
+  add(
+    low ? 150 : 300,
+    () => [CANAL_X + randomSide() * (9.5 + Math.random() * 3), -140 + Math.random() * 260],
+    (x, z) => Math.abs(z + 70) >= 19 && offBuildings(x, z),
+  );
+
+  // sidewalks of the avenues next to the centre lines
+  add(
+    low ? 150 : 300,
+    () => {
+      const along = randomSide() * (34 + Math.random() * 100);
+      const across =
+        AVENUES[(Math.random() * AVENUES.length) | 0] + randomSide() * (2.1 + Math.random() * 1.2);
+      return Math.random() < 0.5 ? [along, across] : [across, along];
+    },
+    onLand,
+  );
+
+  // in front of the tower, towards the river
+  add(low ? 60 : 160, () => [(Math.random() - 0.5) * 8, -37 - Math.random() * 13], offBuildings);
+
+  // on the river bridges
   for (let i = 0; i < (low ? 60 : 160); i++) {
     const x = RIVER_BRIDGES[i % 4];
     spots.push([
-      x + (Math.random() < 0.5 ? -1 : 1) * (2.6 + Math.random() * 0.6),
+      x + randomSide() * (2.6 + Math.random() * 0.6),
       -70 + (Math.random() - 0.5) * 40,
       1,
     ]);
   }
+
   const crowdSize = spots.length;
   // people: man with cap and sparkler, woman with long hair and glow stick, child in a party hat
   const TOWER = new THREE.Vector3(0, 0, -30);
